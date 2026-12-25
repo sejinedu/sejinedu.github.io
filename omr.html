@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="darkreader-lock">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1116">
+<title>답안 올리기 · 세진 과학</title>
+<link rel="icon" href="자산/아이콘.png" type="image/png">
+<link rel="apple-touch-icon" href="자산/아이콘180.png">
+<style>
+  :root { --바탕: #0e1116; --판: #161b22; --줄: #2a313c; --글: #e6edf3; --옅은: #9aa4b2; --파랑: #3b82f6; --초록: #22c55e; --노랑: #f59e0b; --빨강: #ef4444; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--바탕); color: var(--글); font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 14px 16px 40px; }
+  #찍기 { margin-top: 0; }
+  #보내기 { margin-top: 12px; padding: 18px; border-radius: 12px; font-size: 19px; font-weight: 700; text-align: center; line-height: 1.45; }
+  #보내기.중 { background: #132039; color: #93c5fd; border: 1px solid rgba(59,130,246,.55); }
+  #보내기.받음 { background: #12281a; color: #86efac; border: 1px solid rgba(34,197,94,.6); }
+  #보내기.실패 { background: #2d1416; color: #fca5a5; border: 1px solid rgba(239,68,68,.6); }
+  h1 { font-size: 22px; margin: 6px 0 4px; }
+  .작은 { color: var(--옅은); font-size: 14px; line-height: 1.55; margin: 0; }
+  .판 { background: var(--판); border: 1px solid var(--줄); border-radius: 14px; padding: 16px; margin-top: 16px; }
+  ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; font-size: 15px; }
+  button { font: inherit; border: 0; border-radius: 12px; cursor: pointer; }
+  .큰단추 { width: 100%; padding: 18px; font-size: 19px; font-weight: 700; background: var(--파랑); color: #fff; margin-top: 16px; }
+  .큰단추:active { filter: brightness(0.9); }
+  .옅은단추 { width: 100%; padding: 13px; font-size: 15px; background: transparent; color: var(--옅은); border: 1px solid var(--줄); margin-top: 10px; }
+  #미리 { width: 100%; border-radius: 10px; margin-top: 14px; display: none; background: #000; }
+  #알림 { margin-top: 12px; font-size: 16px; line-height: 1.6; display: none; padding: 14px; border-radius: 12px; }
+  #알림.좋음 { display: block; background: #12281a; border: 1px solid rgba(34,197,94,.55); }
+  #알림.주의 { display: block; background: #2a2110; border: 1px solid rgba(245,158,11,.55); }
+  #알림.나쁨 { display: block; background: #2d1416; border: 1px solid rgba(239,68,68,.55); }
+  #알림.중 { display: block; background: #132039; border: 1px solid rgba(59,130,246,.55); }
+  .숨김 { display: none !important; }
+  input[type=file] { display: none; }
+  h2 { font-size: 16px; margin: 26px 0 0; color: var(--옅은); font-weight: 600; }
+  .줄 { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; border: 1px solid var(--줄); background: var(--판); }
+  .줄 .때 { color: var(--옅은); font-size: 13px; }
+  .줄.기다림 { border-color: rgba(59,130,246,.45); }
+  .줄.좋음 { background: rgba(34,197,94,.10); border-color: rgba(34,197,94,.45); }
+  .줄.나쁨 { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.5); }
+  .줄.주의 { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.45); }
+  .돌기 { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--옅은); border-top-color: transparent; border-radius: 50%; animation: 돌 0.9s linear infinite; vertical-align: -1px; margin-right: 6px; }
+  @keyframes 돌 { to { transform: rotate(360deg); } }
+  #캠 { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-bottom: env(safe-area-inset-bottom); }
+  #틀 { position: relative; flex: none; width: min(100vw, calc((100vh - 150px) * 0.75)); width: min(100vw, calc((100dvh - 150px) * 0.75)); aspect-ratio: 3 / 4; overflow: hidden; background: #111; }
+  #틀 video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #셔터 { flex: none; width: 78px; height: 78px; border-radius: 39px; background: #fff; border: 6px solid rgba(255,255,255,.4); background-clip: padding-box; padding: 0; }
+  #셔터:active { transform: scale(0.92); }
+</style>
+</head>
+<body>
+<main>
+  <button id="찍기" class="큰단추">📷 OMR 찍기</button>
+  <div id="보내기" class="숨김"></div>
+  <input id="카메라" type="file" accept="image/*" capture="environment">
+  <div id="알림"></div>
+
+  <img id="미리" alt="찍은 사진">
+
+  <div id="올린" class="숨김">
+    <h2>올린 사진</h2>
+    <div id="올린줄"></div>
+  </div>
+</main>
+<div id="캠" class="숨김">
+  <div id="틀"><video id="영상" playsinline muted autoplay></video></div>
+  <button id="셔터" aria-label="찍기"></button>
+</div>
+<script>
+"use strict";
+const 주소 = "https://burwsvkcaiqfiymdptex.supabase.co";
+const 공개열쇠 = "sb_publishable_Yxaq9Rbth3NUmcREMwlbSg_qaXpoLVy";
+const 보관함 = "omr-up";
+const 결과곳 = "omr-res";
+const 긴변 = 2400;
+
+const $ = id => document.getElementById(id);
+let 대기 = null;
+function 보내기단추(상태, 까닭) {
+  const b = $("보내기");
+  const 판 = { 없음: ["", "숨김"], 보내는중: ["보내는 중…", "중"], 받음: ["전송 완료 ✔", "받음"], 실패: ["전송 실패<br>사진을 다시 찍어 주세요", "실패"] }[상태];
+  b.innerHTML = 판[0] + (상태 === "실패" && 까닭 ? "<br><small style='font-weight:400;font-size:12px'>" + String(까닭).replace(/</g, "&lt;").slice(0, 120) + "</small>" : ""); b.className = 판[1];
+}
+function 알림지우기() { $("알림").className = ""; $("알림").innerHTML = ""; }
+
+function 알리기(종류, 글) { const a = $("알림"); a.className = 종류; a.innerHTML = 글; try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }
+function 이름() {
+  const 글자 = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const r = new Uint32Array(12); crypto.getRandomValues(r);
+  return "omr-" + Date.now() + "-" + Array.from(r, x => 글자[x % 글자.length]).join("") + ".jpg";
+}
+
+async function 그림읽기(파일) {
+  try { return await createImageBitmap(파일, { imageOrientation: "from-image" }); }
+  catch (e) {
+    return await new Promise((ok, 안됨) => { const i = new Image(); i.onload = () => ok(i); i.onerror = 안됨; i.src = URL.createObjectURL(파일); });
+  }
+}
+function 줄이기(그림, 최대) {
+  const w = 그림.videoWidth || 그림.width, h = 그림.videoHeight || 그림.height, k = Math.min(1, 최대 / Math.max(w, h));
+  const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext("2d").drawImage(그림, 0, 0, c.width, c.height);
+  return c;
+}
+
+function 귀퉁이재기(캔, 옵 = {}) {
+  const 비 = 옵.비 || 0.62, 문 = 옵.문 || 140, 고리참 = 옵.고리참 || 0.2;
+  const 작 = 줄이기(캔, 옵.크기 || 800), W = 작.width, H = 작.height;
+  const d = 작.getContext("2d").getImageData(0, 0, W, H).data;
+  const g = new Float32Array(W * H);
+  let 합 = 0;
+  for (let i = 0; i < W * H; i++) { g[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]; 합 += g[i]; }
+  const 밝기 = 합 / (W * H);
+  const I = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let 줄 = 0; for (let x = 0; x < W; x++) { 줄 += g[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + 줄; } }
+  const r = Math.max(8, Math.round(Math.min(W, H) * 0.05));
+  const 검 = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+    const 평 = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+    검[y * W + x] = g[y * W + x] < 평 * 비 && g[y * W + x] < 문 ? 1 : 0;
+  }
+  if (옵.굵게) {
+    const 원 = 검.slice();
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      if (!원[i] && (원[i - 1] | 원[i + 1] | 원[i - W] | 원[i + W] | 원[i - W - 1] | 원[i - W + 1] | 원[i + W - 1] | 원[i + W + 1])) 검[i] = 1;
+    }
+  }
+  const 표 = new Int32Array(W * H).fill(-1), 덩 = [];
+  const 쌓 = new Int32Array(W * H);
+  for (let s = 0; s < W * H; s++) {
+    if (!검[s] || 표[s] >= 0) continue;
+    let n = 0, top = 0, minx = W, maxx = 0, miny = H, maxy = 0, sx = 0, sy = 0;
+    let s0 = null, s1 = null, d0 = null, d1 = null;
+    쌓[top++] = s; 표[s] = 덩.length;
+    while (top) {
+      const p = 쌓[--top], px = p % W, py = (p - px) / W; n++; sx += px; sy += py;
+      if (px < minx) minx = px; if (px > maxx) maxx = px; if (py < miny) miny = py; if (py > maxy) maxy = py;
+      if (!s0 || px + py < s0[0] + s0[1]) s0 = [px, py]; if (!s1 || px + py > s1[0] + s1[1]) s1 = [px, py];
+      if (!d0 || px - py < d0[0] - d0[1]) d0 = [px, py]; if (!d1 || px - py > d1[0] - d1[1]) d1 = [px, py];
+      for (const q of [p - 1, p + 1, p - W, p + W]) {
+        if (q < 0 || q >= W * H || 표[q] >= 0 || !검[q]) continue;
+        if ((q === p - 1 && px === 0) || (q === p + 1 && px === W - 1)) continue;
+        표[q] = 덩.length; 쌓[top++] = q;
+      }
+    }
+    const bw = maxx - minx + 1, bh = maxy - miny + 1;
+    덩.push({ n, bw, bh, cx: sx / n, cy: sy / n, 참: n / (bw * bh), s0, s1, d0, d1 });
+  }
+  const 짧 = Math.min(W, H);
+  const 네모 = 덩.filter(b => b.bw >= 짧 * 0.008 && b.bw <= 짧 * 0.09 && b.bh >= 짧 * 0.008 && b.bh <= 짧 * 0.09 &&
+                          b.bw / b.bh > 0.6 && b.bw / b.bh < 1.65 && b.참 > 0.72);
+  let 최 = null;
+  if (네모.length >= 4) {
+    const 큰 = 네모.sort((a, b) => b.n - a.n).slice(0, 12);
+    for (let a = 0; a < 큰.length; a++) for (let b = a + 1; b < 큰.length; b++) for (let c = b + 1; c < 큰.length; c++) for (let e = c + 1; e < 큰.length; e++) {
+      const 넷 = [큰[a], 큰[b], 큰[c], 큰[e]], ns = 넷.map(t => t.n);
+      if (Math.max(...ns) > 3 * Math.min(...ns)) continue;
+      const xs = 넷.map(t => t.cx), ys = 넷.map(t => t.cy);
+      const 넓이 = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      if (!최 || 넓이 > 최.넓이) 최 = { 넓이, 넷 };
+    }
+  }
+  const 덮음 = 최 ? 최.넓이 / (W * H) : 0;
+  let 라 = 0, 라n = 0;
+  for (let y = 1; y < H - 1; y += 2) for (let x = 1; x < W - 1; x += 2) {
+    const v = 4 * g[y * W + x] - g[y * W + x - 1] - g[y * W + x + 1] - g[(y - 1) * W + x] - g[(y + 1) * W + x]; 라 += v * v; 라n++;
+  }
+  const 고리 = 덩.filter(b => b.bw * b.bh > 0.12 * W * H && b.참 < 고리참 && b.bw > 짧 * 0.3 && b.bh > 짧 * 0.3).sort((a, b) => b.bw * b.bh - a.bw * a.bh)[0];
+  const 테두리 = !!고리;
+  const 닫힘 = 덩.map((b, i) => [b, i]).filter(([b]) => b.bw * b.bh > 0.12 * W * H && b.참 < 고리참 && b.bw > 짧 * 0.3 && b.bh > 짧 * 0.3).some(([b, id]) => {
+    const sx = Math.round((b.s0[0] + b.s1[0] + b.d0[0] + b.d1[0]) / 4), sy = Math.round((b.s0[1] + b.s1[1] + b.d0[1] + b.d1[1]) / 4);
+    const 시작 = sy * W + sx;
+    if (표[시작] === id) return false;
+    const 본 = new Uint8Array(W * H); let top = 0; 쌓[top++] = 시작; 본[시작] = 1;
+    while (top) {
+      const p = 쌓[--top], px = p % W, py = (p - px) / W;
+      if (px === 0 || py === 0 || px === W - 1 || py === H - 1) return false;
+      for (const q of [p - 1, p + 1, p - W, p + W]) if (!본[q] && 표[q] !== id) { 본[q] = 1; 쌓[top++] = q; }
+    }
+    return true;
+  });
+  let 넷 = null;
+  let 네모넷 = null;
+  if (최) {
+    const c = 최.넷.map(t => [t.cx, t.cy]);
+    const 골 = f => c.reduce((a, b) => (f(b) > f(a) ? b : a));
+    네모넷 = [골(p => -p[0] - p[1]), 골(p => p[0] - p[1]), 골(p => p[0] + p[1]), 골(p => p[1] - p[0])];
+  }
+  if (고리) 넷 = [고리.s0, 고리.d1, 고리.s1, 고리.d0];
+  else 넷 = 네모넷;
+  let 세변 = 0, 꼴비 = 0, 변보임 = [], 변길 = [];
+  if (고리) {
+    const 넷_ = [고리.s0, 고리.d1, 고리.s1, 고리.d0], rr = Math.max(2, Math.round(짧 * 0.012));
+    변길 = 넷_.map((p, i) => Math.hypot(넷_[(i + 1) % 4][0] - p[0], 넷_[(i + 1) % 4][1] - p[1]));
+    꼴비 = Math.max(변길[0] + 변길[2], 변길[1] + 변길[3]) / Math.max(1, Math.min(변길[0] + 변길[2], 변길[1] + 변길[3]));
+    for (let i = 0; i < 4; i++) {
+      const a = 넷_[i], b = 넷_[(i + 1) % 4]; let 있 = 0;
+      for (let k = 2; k < 38; k++) {
+        const t = k / 39, x0 = Math.round(a[0] + (b[0] - a[0]) * t), y0 = Math.round(a[1] + (b[1] - a[1]) * t); let 찾 = false;
+        for (let dy = -rr; dy <= rr && !찾; dy++) for (let dx = -rr; dx <= rr && !찾; dx++) { const x = x0 + dx, y = y0 + dy; if (x >= 0 && y >= 0 && x < W && y < H && 검[y * W + x]) 찾 = true; }
+        if (찾) 있++;
+      }
+      변보임.push(있 / 36 >= 0.5);
+      if (있 / 36 >= 0.5) 세변++;
+    }
+  }
+  let 잉크 = 0;
+  if (넷) {
+    const xs = 넷.map(p => p[0]), ys = 넷.map(p => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const hw = (Math.max(...xs) - Math.min(...xs)) * 0.4, hh = (Math.max(...ys) - Math.min(...ys)) * 0.4;
+    let n = 0, m = 0;
+    for (let y = Math.max(0, Math.round(cy - hh)); y < Math.min(H, Math.round(cy + hh)); y++)
+      for (let x = Math.max(0, Math.round(cx - hw)); x < Math.min(W, Math.round(cx + hw)); x++) { n++; m += 검[y * W + x]; }
+    잉크 = n ? m / n : 0;
+  }
+  return { 귀퉁이: 네모.length, 덮음, 테두리, 닫힘, 세변, 꼴비, 변보임, 변길, 넷, 네모넷, 잉크, W, H, 선명: 라 / Math.max(1, 라n), 밝기 };
+}
+
+async function 올리기(캔) {
+  보내기단추("보내는중");
+  const 덩이 = await new Promise(ok => 캔.toBlob(ok, "image/jpeg", 0.88));
+  const 파일이름 = 이름();
+  let 답;
+  try {
+    답 = await fetch(주소 + "/storage/v1/object/" + 보관함 + "/" + 파일이름, {
+      method: "POST",
+      headers: { apikey: 공개열쇠, Authorization: "Bearer " + 공개열쇠, "Content-Type": "image/jpeg", "x-upsert": "false" },
+      body: 덩이 });
+  } catch (e) { 답 = null; }
+  if (!답 || !답.ok) {
+    const 왜 = 답 ? await 답.text().catch(() => "") : "인터넷 연결";
+    보내기단추("실패", 답 ? "서버가 안 받음(" + 답.status + ") " + 왜 : "인터넷 연결이 안 됨");
+    $("찍기").textContent = "📷 다시 찍기";
+    return;
+  }
+  대기 = null;
+  알림지우기();
+  보내기단추("받음");
+  $("찍기").textContent = "📷 한 장 더 찍기";
+  const t = { 파일이름, 때: Date.now(), 상태: "기다림" };
+  올린것.unshift(t);
+  결과보기(t);
+}
+
+const 올린것 = [];
+const 글막 = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function 줄그리기(t) {
+  $("올린").classList.remove("숨김");
+  if (!t.칸) { t.칸 = document.createElement("div"); $("올린줄").prepend(t.칸); }
+  const 시 = new Date(t.때).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  const 이름 = (t.이름 || []).map(글막).join(", ");
+  const 판 = {
+    기다림: ["기다림", "<span class='돌기'></span>올라갔어요. 선생님 컴퓨터가 가져가길 기다리는 중… (보통 1분 안)"],
+    받음: ["기다림", "<span class='돌기'></span>선생님 컴퓨터가 받았어요. 읽는 중…"],
+    읽음: ["좋음", "<b>✔ " + (이름 || "답안") + "</b> 답안으로 받았어요. 채점 결과는 선생님이 알려 줘요.<br><span class='때'>이름이 내 것이 아니면 고유번호를 잘못 칠한 거예요 — 선생님께 말해 주세요.</span>"],
+    다시: ["나쁨", "<b>✘ 다시 찍어 주세요.</b><br>" + 글막(t.말 || "사진을 잘 못 읽었어요.") + (이름 ? "<br><span class='때'>읽은 것: " + 이름 + "</span>" : "")],
+    늦음: ["주의", "선생님 컴퓨터가 아직 안 가져갔어요(꺼져 있을 수 있어요). 사진은 잘 올라갔으니 창을 닫아도 돼요 — 켜지면 채점돼요."],
+    늦음2: ["주의", "읽는 데 오래 걸려요. 창을 닫아도 돼요 — 선생님이 확인할 거예요."],
+  }[t.상태] || ["기다림", 글막(t.상태)];
+  t.칸.className = "줄 " + 판[0];
+  t.칸.innerHTML = "<span class='때'>" + 시 + " 올린 사진</span><br>" + 판[1];
+}
+async function 결과보기(t) {
+  const 이름 = t.파일이름.replace(/\.[a-z]+$/i, ".json");
+  for (;;) {
+    if (Date.now() - t.때 > 6 * 60e3) { t.상태 = t.상태 === "받음" ? "늦음2" : "늦음"; 줄그리기(t); return; }
+    try {
+      const r = await fetch(주소 + "/storage/v1/object/public/" + 결과곳 + "/" + 이름 + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok && /Bucket not found/i.test(await r.clone().text().catch(() => ""))) return;
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.상태 && j.상태 !== t.상태) {
+          t.상태 = j.상태; t.이름 = Array.isArray(j.이름) ? j.이름 : []; t.말 = j.말; 줄그리기(t);
+          if (j.상태 === "다시" && t === 올린것[0]) {
+            알리기("나쁨", "<b>✘ 다시 찍어 주세요.</b><br>" + 글막(j.말 || ""));
+            $("찍기").textContent = "📷 다시 찍기";
+            try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+          }
+          if (j.상태 === "읽음" && t === 올린것[0] && t.이름.length) 알리기("좋음", t.이름.map(글막).join(", "));
+        }
+        if (j && (j.상태 === "읽음" || j.상태 === "다시")) return;
+      }
+    } catch (e) {}
+    await new Promise(z => setTimeout(z, 4000));
+  }
+}
+
+async function 받음(파일) {
+  if (!파일) return;
+  let 그림;
+  try { 그림 = await 그림읽기(파일); } catch (e) { 알리기("나쁨", "이 사진은 열 수가 없어요. 다시 찍어 주세요."); return; }
+  await 받은그림(그림);
+}
+function 네모다움(넷) {
+  const 변 = 넷.map((p, i) => Math.hypot(넷[(i + 1) % 4][0] - p[0], 넷[(i + 1) % 4][1] - p[1]));
+  if (Math.min(...변) < 0.3 * Math.max(...변)) return false;
+  const 곱 = 넷.map((p, i) => { const a = 넷[(i + 1) % 4], b = 넷[(i + 2) % 4]; return (a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0]); });
+  return 곱.every(v => v > 0) || 곱.every(v => v < 0);
+}
+async function 받은그림(그림) {
+  알림지우기();
+  보내기단추("없음");
+  대기 = null;
+  const 캔 = 줄이기(그림, 긴변);
+  $("미리").src = 캔.toDataURL("image/jpeg", 0.6); $("미리").style.display = "block";
+  const 잼 = 귀퉁이재기(캔, { 비: 0.8, 문: 175, 굵게: true, 고리참: 0.3 });
+  const 문제 = [];
+  if (잼.밝기 < 60) 문제.push("사진이 너무 어두워요. 밝은 곳에서 찍어 주세요.");
+  if (문제.length) {
+    보내기단추("실패", 문제[0]);
+    $("찍기").textContent = "📷 다시 찍기";
+    return;
+  }
+  await 올리기(캔);
+}
+
+let 스트림 = null, 파일로 = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+function 카메라살았나() { return !!스트림 && 스트림.getVideoTracks().some(t => t.readyState === "live"); }
+async function 카메라보이기() {
+  $("캠").classList.remove("숨김");
+  try { await $("영상").play(); } catch (e) {}
+}
+async function 카메라열기() {
+  if (카메라살았나()) { await 카메라보이기(); return true; }
+  스트림 = null;
+  const 조건 = { audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 4032 }, height: { ideal: 3024 }, aspectRatio: { ideal: 4 / 3 } } };
+  for (let 번 = 0; 번 < 3 && !스트림; 번++) {
+    try { 스트림 = await navigator.mediaDevices.getUserMedia(조건); }
+    catch (e) { if (e && e.name === "NotAllowedError") break; await new Promise(z => setTimeout(z, 500)); }
+  }
+  if (!스트림) { 파일로 = true; return false; }
+  await 크게(스트림.getVideoTracks()[0]);
+  const v = $("영상"); v.srcObject = 스트림;
+  try { await v.play(); } catch (e) {}
+  $("캠").classList.remove("숨김");
+  return true;
+}
+async function 크게(트랙) {
+  if (!트랙 || !트랙.getSettings || !트랙.applyConstraints) return;
+  const 짧 = () => { const s = 트랙.getSettings() || {}; return s.width && s.height ? Math.min(s.width, s.height) : 0; };
+  const 처음 = 짧(); if (!처음 || 처음 >= 2000) return;
+  const 옛 = 트랙.getConstraints ? 트랙.getConstraints() : null;
+  try { await 트랙.applyConstraints({ width: { ideal: 3840 }, height: { ideal: 2160 } }); } catch (e) { return; }
+  if (짧() <= 처음 && 옛) { try { await 트랙.applyConstraints(옛); } catch (e) {} }
+}
+function 틀만(영상, 최대) {
+  const vw = 영상.videoWidth, vh = 영상.videoHeight, 틀 = $("틀");
+  const B = (틀.clientWidth && 틀.clientHeight) ? 틀.clientWidth / 틀.clientHeight : 3 / 4;
+  let cw = vw, ch = vh;
+  if (vw / vh < B) ch = Math.round(vw / B); else cw = Math.round(vh * B);
+  const k = Math.min(1, 최대 / Math.max(cw, ch));
+  const c = document.createElement("canvas"); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+  c.getContext("2d").drawImage(영상, Math.round((vw - cw) / 2), Math.round((vh - ch) / 2), cw, ch, 0, 0, c.width, c.height);
+  return c;
+}
+function 카메라닫기() {
+  if (스트림) 스트림.getTracks().forEach(t => t.stop());
+  스트림 = null; try { $("영상").pause(); } catch (e) {} $("영상").srcObject = null;
+  $("캠").classList.add("숨김");
+}
+function 처음처럼() { 알림지우기(); $("미리").style.display = "none"; $("미리").removeAttribute("src"); 대기 = null; 보내기단추("없음"); }
+$("셔터").onclick = async () => {
+  if (!스트림) return;
+  try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+  const 그림 = 틀만($("영상"), 4096);
+  $("캠").classList.add("숨김");
+  try { $("영상").pause(); } catch (e) {}
+  await 받은그림(그림);
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden && $("캠").classList.contains("숨김")) 카메라닫기(); });
+$("찍기").onclick = async () => {
+  처음처럼();
+  if (!파일로 && await 카메라열기()) return;
+  $("카메라").value = ""; $("카메라").click();
+};
+if (!파일로) 카메라열기();
+$("카메라").onchange = e => 받음(e.target.files[0]);
+</script>
+<div style="text-align:center;font-size:11px;color:#aaa;margin:18px 0 10px">판 11-23b</div>
+</body>
+</html>
