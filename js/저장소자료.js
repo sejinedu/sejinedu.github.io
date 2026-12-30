@@ -152,5 +152,26 @@ window.저장소준비 = (async () => {
     }).catch(() => {});
   } catch (오류) {
     옛파일로뜨기(오류.message);
+    뒤늦게();
+  }
+
+  async function 뒤늦게() {
+    let ㄱ = null;
+    try { ㄱ = await 새답; } catch (오류) {}
+    while (!ㄱ) {
+      await 쉬기(20000);
+      if (document.hidden) continue;
+      try {
+        const [단원들, 글들] = await Promise.all([받기(창.단원길), 받기(창.글길)]);
+        if (Array.isArray(단원들) && 단원들.length && Array.isArray(글들) && 글들.length) { ㄱ = { 단원들, 글들 }; 담기(ㄱ); }
+      } catch (오류) {   }
+    }
+    while (!window.앱다됐다) await 쉬기(50);
+    if (!ㄱ.글들.length) return;
+    window.저장소가원본 = true;
+    window.동영상목록.length = 0;
+    글맞추기(ㄱ.글들); 나무바꾸기(ㄱ.단원들);
+    다시그리기(); 지켜보기();
+    if (로그인했나()) window.저장소새로받기();
   }
 })();

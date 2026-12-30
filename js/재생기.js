@@ -277,6 +277,7 @@ const 재생기 = (() => {
         if (끝냈나) return; 끝냈나 = true;
         돌기멈추기();
         통.classList.remove("가짜전체화면", "가로눕히기");
+        if (window.창자리) 창자리.걷기(전체화면풀기);
         눕힘자리맞추기();
         document.body.classList.remove("전체화면중");
         나가기단추숨기기();
@@ -323,6 +324,7 @@ const 재생기 = (() => {
       .then(() => { document.body.classList.add("전체화면중"); 나가기단추보이기(); 가로로돌리기(); })
       .catch(() => {
         통.classList.add("가짜전체화면");
+        if (window.창자리) 창자리.쌓기(전체화면풀기);
         document.body.classList.add("전체화면중");
         나가기단추보이기();
         가로로돌리기();
@@ -572,6 +574,7 @@ const 재생기 = (() => {
 
   function 전체화면풀기() {
     if (!전체화면중인가()) return;
+    if (window.창자리) 창자리.걷기(전체화면풀기);
     돌기멈추기();
     통.classList.remove("가짜전체화면", "가로눕히기");
     눕힘자리맞추기();

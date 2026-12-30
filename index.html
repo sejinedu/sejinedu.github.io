@@ -20,7 +20,7 @@
 <link rel="icon" href="자산/아이콘.png" type="image/png">
 
 <script>
-window.미리판 = "3.27";
+window.미리판 = "3.28";
 window.저장소창구 = {
   주소: "https://burwsvkcaiqfiymdptex.supabase.co/rest/v1/",
   공개열쇠: "sb_publishable_Yxaq9Rbth3NUmcREMwlbSg_qaXpoLVy",
@@ -367,6 +367,7 @@ function 탈띄우기(글) {
 }
 
 window.addEventListener("error", function (ㅇ) {
+  if (window.앱다됐다 && !/\/js\/[^\/]+\.js/.test(ㅇ.filename || "")) return;
   var 글 = (ㅇ.message || "알 수 없는 탈") +
            "  (" + String(ㅇ.filename || "").split("/").pop().split("?")[0] +
            " " + (ㅇ.lineno || "?") + "줄)";
@@ -375,6 +376,7 @@ window.addEventListener("error", function (ㅇ) {
 });
 
 window.addEventListener("unhandledrejection", function (ㅇ) {
+  if (window.앱다됐다 && !/\/js\//.test(String(ㅇ.reason && ㅇ.reason.stack || ""))) return;
   var 글 = "약속이 깨졌다 — " + (ㅇ.reason && ㅇ.reason.message ? ㅇ.reason.message : String(ㅇ.reason));
   if (!window.첫탈) window.첫탈 = 글;
   탈띄우기("화면이 멈췄다 — " + window.첫탈 + "\n이 글을 그대로 알려 주면 바로 고친다.");

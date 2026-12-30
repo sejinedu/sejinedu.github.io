@@ -39,8 +39,15 @@ const 회원 = (() => {
   async function 부르기(길, { 방법 = "GET", 몸, 표붙임 = true, 머리 = {}, 끊기 } = {}) {
     const 머리들 = { apikey: 공개열쇠, "Content-Type": "application/json", ...머리 };
     if (표붙임 && 표) 머리들.Authorization = "Bearer " + 표.access_token;
-    const ㄷ = await fetch(주소 + 길, { method: 방법, headers: 머리들, body: 몸 ? JSON.stringify(몸) : undefined, signal: 끊기 });
-    const 글 = await ㄷ.text();
+    if (!끊기 && 길.startsWith("/auth/") && window.AbortSignal && AbortSignal.timeout) 끊기 = AbortSignal.timeout(30000);
+    let ㄷ, 글;
+    try {
+      ㄷ = await fetch(주소 + 길, { method: 방법, headers: 머리들, body: 몸 ? JSON.stringify(몸) : undefined, signal: 끊기 });
+      글 = await ㄷ.text();
+    } catch (오류) {
+      if (오류 && 오류.name === "AbortError") throw 오류;
+      throw new Error(오류 && 오류.name === "TimeoutError" ? "서버가 답이 없다. 잠시 뒤에 다시 해라." : "인터넷이 안 된다. 연결을 보고 다시 해라.");
+    }
     let 값 = null;
     try { 값 = 글 ? JSON.parse(글) : null; } catch (오류) { 값 = 글; }
     if (!ㄷ.ok) {
@@ -165,6 +172,7 @@ const 회원 = (() => {
   }
   function 밖으로가기(어디) {
     const 돌아올곳 = location.origin + location.pathname;
+    try { sessionStorage.setItem("세진과학.돌아올자리", JSON.stringify(history.state)); } catch (오류) {}
     location.href = 주소 + "/auth/v1/authorize?provider=" + encodeURIComponent(어디) +
                     "&redirect_to=" + encodeURIComponent(돌아올곳);
   }
@@ -174,7 +182,7 @@ const 회원 = (() => {
     const 뒤 = String(location.hash || "").replace(/^#/, "");
     if (!/(^|&)access_token=|(^|&)error/.test(뒤)) return null;
     const ㄱ = new URLSearchParams(뒤);
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
     if (ㄱ.get("error") || ㄱ.get("error_description")) {
       밖의탈 = ㄱ.get("error_description") || ㄱ.get("error");
       return null;
@@ -202,7 +210,7 @@ const 회원 = (() => {
       await 부르기("/auth/v1/otp", { 방법: "POST", 몸: { email: 메일, create_user: !!가입인가 }, 표붙임: false });
     } catch (오류) {
       if (!가입인가 && /signups? not allowed|not found|user not found/i.test(오류.message))
-        throw new Error("가입 안 된 메일이다. 처음이면 「가입」 을 눌러라");
+        throw new Error("가입 안 된 메일이다. 처음이면 「회원 가입」 을 눌러라");
       throw 오류;
     }
     return 메일;
@@ -216,7 +224,7 @@ const 회원 = (() => {
         방법: "POST", 몸: { email: 메일, password: 비번 }, 표붙임: false
       }));
     } catch (오류) {
-      if (/invalid login|invalid_credentials|invalid grant/i.test(오류.message)) throw new Error("메일이나 비밀번호가 틀렸다");
+      if (/invalid login|invalid_credentials|invalid grant/i.test(오류.message)) throw new Error("메일이나 비밀번호가 틀렸다. 처음이면 「회원 가입」, 구글로 가입했으면 구글 단추로 들어가라");
       if (/not confirmed/i.test(오류.message)) throw new Error("가입 확인이 안 끝났다. 메일로 온 번호를 넣어라");
       throw 오류;
     }
@@ -237,7 +245,7 @@ const 회원 = (() => {
   }
 
   async function 가입번호다시(메일) {
-    try { await 부르기("/auth/v1/resend", { 방법: "POST", 몸: { type: "signup", email: String(메일).trim() }, 표붙임: false }); } catch (오류) {}
+    await 부르기("/auth/v1/resend", { 방법: "POST", 몸: { type: "signup", email: String(메일).trim() }, 표붙임: false });
   }
 
   async function 가입확인(메일, 번호) {
@@ -296,7 +304,7 @@ const 회원 = (() => {
     const ㅁ = /^#(download|download-join)$/.exec(location.hash || "");
     if (ㅁ) {
       if (window.런처받기열림 === true) try { sessionStorage.setItem("세진과학.받기로.v1", ㅁ[1]); } catch (오류) {}
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
     }
   }
   {
@@ -305,7 +313,7 @@ const 회원 = (() => {
       런처가켰나 = true;
       처음할일 = ㅁ[1] === "launcher" ? "" : ㅁ[1];
       if (!window.주인인가) 담기(런처기기열쇠, "1");
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (오류) { location.hash = ""; }
     }
   }
 

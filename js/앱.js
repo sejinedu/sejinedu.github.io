@@ -1784,14 +1784,48 @@ function 지금상태() {
 
 function 상태밀기() {
   if (되돌리는중) return;
+  if (history.state && history.state.빈칸) { try { history.replaceState(지금상태(), ""); } catch (오류) {} return; }
   try { if (JSON.stringify(history.state) === JSON.stringify(지금상태())) return; } catch (오류) {}
   try { history.pushState(지금상태(), ""); } catch (오류) {   }
 }
 
 window.관리판상태밀기 = function (판) {
   if (되돌리는중) return;
-  try { if (history.state && history.state.판 === 판) return; history.pushState({ ...지금상태(), 판 }, ""); } catch (오류) {}
+  try {
+    if (history.state && history.state.판 === 판) return;
+    history[history.state && history.state.빈칸 ? "replaceState" : "pushState"]({ ...지금상태(), 판 }, "");
+  } catch (오류) {}
 };
+
+window.창자리 = (() => {
+  const 창들 = [];
+  let 건너뛸때 = 0;
+  const 적기 = (ㄱ, 새로) => { try { history[새로 ? "pushState" : "replaceState"](ㄱ, ""); } catch (오류) {} };
+  const 벗기기 = ㅅ => { const { 창, 빈칸, ...남 } = ㅅ || {}; return 남; };
+  return {
+    쌓기(닫기) {
+      const 앞 = history.state || 지금상태(), 빈칸이었나 = !!앞.빈칸;
+      창들.push({ 닫기, 밑: JSON.stringify(벗기기(앞)) });
+      적기({ ...벗기기(앞), 창: 1 }, !빈칸이었나);
+    },
+    걷기(닫기) {
+      const ㅈ = 창들.findIndex(ㄱ => ㄱ.닫기 === 닫기);
+      if (ㅈ < 0) return;
+      창들.splice(ㅈ, 1);
+      if (!history.state || !history.state.창) return;
+      적기({ ...벗기기(history.state), 빈칸: 1 }, false);
+      setTimeout(() => { if (history.state && history.state.빈칸 && !창들.length) { 건너뛸때 = Date.now(); history.back(); } }, 300);
+    },
+    뒤로(ㅅ) {
+      if (Date.now() - 건너뛸때 < 1000) { 건너뛸때 = 0; return true; }
+      if (!창들.length) return false;
+      const ㄱ = 창들.pop();
+      ㄱ.닫기();
+      return JSON.stringify(벗기기(ㅅ)) === ㄱ.밑;
+    },
+    벗기기
+  };
+})();
 
 function 상태입히기(ㅅ) {
   되돌리는중 = true;
@@ -1820,10 +1854,25 @@ function 상태입히기(ㅅ) {
   }
 }
 
-window.addEventListener("popstate", ㅇ => 상태입히기(ㅇ.state));
+if (window.visualViewport) {
+  const ㅂ = window.visualViewport, ㄷ = document.documentElement.style;
+  const 맞추기 = () => {
+    if (ㅂ.scale > 1.01) return;
+    ㄷ.setProperty("--보임위", Math.max(0, ㅂ.offsetTop) + "px"); ㄷ.setProperty("--보임높이", ㅂ.height + "px");
+  };
+  ㅂ.addEventListener("resize", 맞추기); ㅂ.addEventListener("scroll", 맞추기); 맞추기();
+}
 
-const 앞상태 = history.state && history.state.세진 ? history.state : null;
-if (!앞상태) try { history.replaceState(지금상태(), ""); } catch (오류) {}
+window.addEventListener("popstate", ㅇ => { if (!창자리.뒤로(ㅇ.state)) 상태입히기(ㅇ.state); });
+
+let 앞상태 = history.state && history.state.세진 ? history.state : null;
+try {
+  const 적은것 = sessionStorage.getItem("세진과학.돌아올자리");
+  sessionStorage.removeItem("세진과학.돌아올자리");
+  if (!앞상태 && 적은것 && /(^#|&)(access_token|error)/.test(location.hash)) { const ㄱ = JSON.parse(적은것); if (ㄱ && ㄱ.세진) 앞상태 = ㄱ; }
+} catch (오류) {}
+if (앞상태) { 앞상태 = 창자리.벗기기(앞상태); try { history.replaceState(앞상태, ""); } catch (오류) {} }
+else try { history.replaceState(지금상태(), ""); } catch (오류) {}
 
 function 뒤로가기() { history.back(); }
 

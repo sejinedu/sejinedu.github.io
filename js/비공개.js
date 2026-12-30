@@ -29,8 +29,10 @@ window.물음창 = function 물음창({ 제목, 설명, 칸이름, 값 = "", 자
       칸.maxLength = 100; 칸.autocomplete = "off";
     }
     let 도는중 = false;
-    const 닫기 = 결과 => { 막.remove(); document.removeEventListener("keydown", 키); 풀기(결과); };
-    const 말하기 = (글, 결) => { 말.textContent = 글 || ""; 말.style.color = 결 === "탈" ? "#e08b96" : 결 === "됨" ? "var(--악센트)" : ""; };
+    let 닫혔나 = false;
+    const 뒤로닫기 = () => 닫기(null);
+    const 닫기 = 결과 => { if (닫혔나) return; 닫혔나 = true; if (window.창자리) 창자리.걷기(뒤로닫기); 막.remove(); document.removeEventListener("keydown", 키); 풀기(결과); };
+    const 말하기 = (글, 결) => { 말.textContent = 글 || ""; 말.style.color = 결 === "탈" ? "#e08b96" : 결 === "됨" ? "var(--악센트)" : ""; if (글) try { 말.scrollIntoView({ block: "nearest" }); } catch (오류) {} };
     async function 누름() {
       if (도는중) return;
       const 넣은것 = 칸.value.trim();
@@ -75,6 +77,7 @@ window.물음창 = function 물음창({ 제목, 설명, 칸이름, 값 = "", 자
     막.addEventListener("pointerdown", ㄴ => { 밖에서눌렀나 = ㄴ.target === 막; });
     막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나) 닫기(null); });
     document.body.appendChild(막);
+    if (window.창자리) 창자리.쌓기(뒤로닫기);
     setTimeout(() => { 칸.focus(); 칸.select(); }, 30);
   });
 };
@@ -179,12 +182,12 @@ const 비공개 = (() => {
     }
     const 됨 = await 물음창({
       제목: "🔒 비공개 강의",
-      설명: "「" + (ㅇ.강사 || "선생님") + "」 선생님이 비밀번호를 걸어 둔 강의다. 선생님께 받은 번호를 넣어라.",
+      설명: "「" + (ㅇ.강사 || "선생님") + "」 선생님이 비밀번호를 걸어 둔 강의다. 선생님께 받은 번호를 넣어라. 모르면 선생님께 물어봐라 — 회원 가입과는 상관없다.",
       칸이름: "비밀번호 (숫자 네 자리)", 자리글: "0000", 숫자넷: true, 하기글: "열기",
       넣으면: async 번호 => {
         const ㄹ = await 부름(ㅇ, 번호);
         if (ㄹ && ㄹ.됐나) { 채우기(ㅇ, ㄹ); 기억쓰기(ㅇ.글쓴이 || "", 번호); return { 됐나: true }; }
-        if (ㄹ && ㄹ.잠김) return { 됐나: false, 말: "너무 많이 틀렸다. " + (ㄹ.풀림 ? 날시각(ㄹ.풀림) + " 에 " : "10분 뒤에 ") + "다시 해라." };
+        if (ㄹ && ㄹ.잠김) return { 됐나: false, 말: "너무 많이 틀렸다. " + (ㄹ.풀림 ? 날시각(ㄹ.풀림) + " 에 " : "10분 뒤에 ") + "다시 해라." + (회원.상태().들어왔나 ? "" : " 같은 와이파이에서 다른 사람이 틀려도 같이 잠긴다 — 데이터로 바꾸거나 로그인하면 바로 넣을 수 있다.") };
         if (ㄹ && ㄹ.남은 !== undefined) return { 됐나: false, 말: "틀렸다 — " + ㄹ.남은 + "번 더 틀리면 10분 동안 잠긴다." };
         return { 됐나: false, 말: (ㄹ && ㄹ.왜) || "못 열었다" };
       }

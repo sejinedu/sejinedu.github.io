@@ -36,11 +36,21 @@
   let 새비번제목 = "";
   let 걸음 = "로그인";
   let 받은메일 = "";
+  const 번호열쇠 = "세진과학.번호기다림.v1";
+  function 번호기억(ㄱ) { try { if (ㄱ) sessionStorage.setItem(번호열쇠, JSON.stringify(ㄱ)); else sessionStorage.removeItem(번호열쇠); } catch (오류) {} }
+  function 기다리던걸음() {
+    try {
+      const ㄱ = JSON.parse(sessionStorage.getItem(번호열쇠) || "null");
+      if (ㄱ && ㄱ.메일 && /^(가입|번호로그인)확인$/.test(ㄱ.걸음) && Date.now() - ㄱ.때 < 3600000) { 받은메일 = ㄱ.메일; return ㄱ.걸음; }
+    } catch (오류) {}
+    return "";
+  }
   let 도는중 = false;
 
   function 말하기(글, 결) {
     말.textContent = 글 || "";
     말.style.color = 결 === "탈" ? "#e08b96" : 결 === "됨" ? "var(--악센트)" : "";
+    if (글) try { 말.scrollIntoView({ block: "nearest" }); } catch (오류) {}
   }
 
   function 건너가기(글들) {
@@ -51,6 +61,23 @@
       ㄱ.addEventListener("click", () => { 말하기(""); 걸음보이기(갈곳); });
       바꾸기.appendChild(ㄱ);
     });
+  }
+
+  function 다시받기단추() {
+    const ㄷ = document.createElement("button");
+    ㄷ.type = "button"; ㄷ.className = "글단추"; ㄷ.textContent = "번호 다시 받기";
+    ㄷ.addEventListener("click", async () => {
+      if (도는중) return;
+      ㄷ.disabled = true; 말하기("보내는 중…");
+      const 그걸음 = 걸음;
+      try {
+        await (그걸음 === "가입확인" ? 회원.가입번호다시(받은메일) : 회원.번호받기(받은메일, false));
+        번호기억({ 걸음: 그걸음, 메일: 받은메일, 때: Date.now() });
+        if (걸음 === 그걸음) 말하기("새 번호를 보냈다. 맨 나중에 온 번호를 넣어라.", "됨");
+      } catch (오류) { if (걸음 === 그걸음) 말하기(쉬운말(오류), "탈"); }
+      finally { ㄷ.disabled = false; }
+    });
+    바꾸기.prepend(ㄷ);
   }
 
   const 문그림 = {
@@ -71,7 +98,11 @@
         ㄷ.type = "button"; ㄷ.className = "밖의문단추 " + ㅁ;
         ㄷ.innerHTML = 문그림[ㅁ] || "";
         ㄷ.appendChild(document.createTextNode((회원.밖의문이름[ㅁ] || ㅁ) + " 계정으로 계속하기"));
-        ㄷ.addEventListener("click", () => { 말하기((회원.밖의문이름[ㅁ] || ㅁ) + " 로 가는 중…"); 회원.밖으로가기(ㅁ); });
+        ㄷ.addEventListener("click", () => {
+          if (ㅁ === "google" && /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|\bLine\/|DaumApps/i.test(navigator.userAgent))
+            return 말하기("이 앱 안에서는 구글이 로그인을 막는다. 앱 메뉴에서 「Safari로 열기」 나 「다른 브라우저로 열기」 를 눌러 다시 해라.", "탈");
+          말하기((회원.밖의문이름[ㅁ] || ㅁ) + " 로 가는 중…"); 회원.밖으로가기(ㅁ);
+        });
         밖의문칸.appendChild(ㄷ);
       });
       const 금 = document.createElement("div"); 금.className = "밖의금";
@@ -92,9 +123,10 @@
     const [, 메일] = 칸들.메일, [, 비번] = 칸들.비번, [, 번호] = 칸들.번호, [, 별명] = 칸들.별명;
     비번.autocomplete = 걸음 === "가입" ? "new-password" : "current-password";
     취소.textContent = "닫기";
+    if (!/확인$/.test(걸음)) 번호기억(null);
     if (걸음 === "로그인") {
       제목.textContent = 글로그인;
-      설명.textContent = "세도비 런처에 넣는 메일과 비밀번호를 넣어라.";
+      설명.textContent = "처음이면 아래 「회원 가입」 을 눌러라. 강의는 로그인 없이도 볼 수 있다. (세도비 런처 계정도 그대로 쓴다)";
       보일칸("메일", "비번"); 하기.textContent = 글로그인;
       건너가기([[글가입, "가입"], [글찾기, "번호로그인"]]);
       setTimeout(() => (메일.value ? 비번 : 메일).focus(), 30);
@@ -102,13 +134,15 @@
       제목.textContent = 글찾기;
       설명.textContent = "가입한 메일을 넣으면 여섯 자리 번호를 보낸다. 번호를 넣으면 바로 들어간다.";
       보일칸("메일"); 하기.textContent = "번호 받기";
-      건너가기([["로그인으로 돌아가기", "로그인"]]);
+      건너가기([["로그인으로 돌아가기", "로그인"], [글가입, "가입"]]);
       setTimeout(() => 메일.focus(), 30);
     } else if (걸음 === "번호로그인확인" || 걸음 === "가입확인") {
       제목.textContent = 걸음 === "가입확인" ? 글가입 + " — 메일 확인" : 글찾기;
-      설명.textContent = 받은메일 + " 로 여섯 자리 번호를 보냈다. 메일함(스팸함도)을 봐라.";
+      설명.textContent = 받은메일 + " 로 여섯 자리 번호를 보냈다. 메일함(스팸함도)을 봐라. 메일 앱에 다녀와도 된다.";
       보일칸("번호"); 하기.textContent = "확인";
       건너가기([["메일 다시 쓰기", 걸음 === "가입확인" ? "가입" : "번호로그인"]]);
+      다시받기단추();
+      번호기억({ 걸음, 메일: 받은메일, 때: Date.now() });
       번호.value = "";
       setTimeout(() => 번호.focus(), 30);
     } else if (걸음 === "가입") {
@@ -119,7 +153,7 @@
       setTimeout(() => 메일.focus(), 30);
     } else if (걸음 === "새비번") {
       제목.textContent = 새비번제목 || "새 비밀번호 정하기";
-      설명.textContent = "새 비밀번호(여덟 자 이상)를 넣어라. 런처에도 이 비밀번호로 들어간다.";
+      설명.textContent = "새 비밀번호(여덟 자 이상)를 넣어라. 세도비 런처를 쓰면 거기도 이 비밀번호다.";
       보일칸("비번"); 하기.textContent = "바꾸기"; 취소.textContent = "나중에";
       비번.autocomplete = "new-password"; 비번.value = "";
       건너가기([]);
@@ -148,9 +182,11 @@
     if (!ㅅ.들어왔나) 걸음보이기(처음걸음 || "로그인");
     else if (ㅅ.나읽음 && !ㅅ.별명) 걸음보이기("별명");
     else 걸음보이기("나");
-    막.hidden = false;
+    띄우기();
   }
+  function 띄우기() { if (막.hidden && window.창자리) 창자리.쌓기(닫기); 막.hidden = false; }
   function 닫기() {
+    if (!막.hidden && window.창자리) 창자리.걷기(닫기);
     막.hidden = true; 도는중 = false; 하기.disabled = false; 칸들.비번[1].value = "";
     if (!회원.상태().들어왔나) { try { sessionStorage.removeItem("세진과학.받기로.v1"); } catch (오류) {} }
   }
@@ -192,6 +228,8 @@
       } else if (걸음 === "가입확인") {
         말하기("확인하는 중…");
         await 회원.가입확인(받은메일, 칸들.번호[1].value);
+        번호기억(null);
+        if (비번) try { await 회원.비밀번호바꾸기(비번); } catch (오류) {   }
         await 들어온뒤();
       } else if (걸음 === "별명") {
         말하기("정하는 중…");
@@ -205,7 +243,9 @@
     } catch (오류) {
       if (걸음 === "로그인" && /가입 확인이 안 끝났다/.test(오류 && 오류.message)) {
         받은메일 = String(메일).trim();
-        회원.가입번호다시(받은메일);
+        회원.가입번호다시(받은메일).catch(() => {
+          if (걸음 === "가입확인" && !도는중) 말하기("가입 확인이 안 끝났다. 앞서 온 번호를 넣거나, 1분쯤 뒤에 「번호 다시 받기」 를 눌러라.", "탈");
+        });
         걸음보이기("가입확인");
       }
       말하기(쉬운말(오류), "탈");
@@ -216,9 +256,10 @@
 
   function 쉬운말(오류) {
     const ㄱ = String(오류 && 오류.message || 오류);
+    if (/email rate limit|error sending/i.test(ㄱ)) return "지금은 확인 메일을 못 보낸다. 구글 단추가 보이면 그걸로 들어가고, 아니면 한 시간쯤 뒤에 다시 해라.";
     if (/rate limit|too many|seconds/i.test(ㄱ)) return "너무 자주 눌렀다. 1분쯤 있다가 다시 해라.";
-    if (/expired|invalid.*otp|token has expired/i.test(ㄱ)) return "번호가 틀렸거나 시간이 지났다. 다시 받아라.";
-    if (/Failed to fetch|NetworkError/i.test(ㄱ)) return "인터넷이 안 된다. 연결을 보고 다시 해라.";
+    if (/expired|invalid.*otp|token has expired/i.test(ㄱ)) return "번호가 틀렸거나 시간이 지났다. 맨 나중에 온 번호인지 보고, 아니면 「번호 다시 받기」 를 눌러라.";
+    if (/Failed to fetch|NetworkError|Load failed/i.test(ㄱ)) return "인터넷이 안 된다. 연결을 보고 다시 해라.";
     if (/password.*(short|characters|weak)/i.test(ㄱ)) return "비밀번호가 너무 쉽다. 여덟 자 이상, 글자와 숫자를 섞어라.";
     if (/unsupported provider|oauth (secret|provider)/i.test(ㄱ)) return "구글 로그인이 아직 안 열렸다. 메일과 비밀번호로 들어와라.";
     if (/access_denied|denied|cancel/i.test(ㄱ)) return "구글 쪽에서 취소했다. 다시 하려면 단추를 한 번 더 눌러라.";
@@ -230,7 +271,7 @@
   취소.addEventListener("click", 닫기);
   let 밖에서눌렀나 = false;
   막.addEventListener("pointerdown", ㄴ => { 밖에서눌렀나 = ㄴ.target === 막; });
-  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나) 닫기(); });
+  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나 && !/확인$/.test(걸음)) 닫기(); });
   Object.values(칸들).forEach(([, 칸]) => 칸.addEventListener("keydown", ㄴ => {
     if (ㄴ.key === "Enter") { ㄴ.preventDefault(); 누름(); }
     if (ㄴ.key === "Escape") 닫기();
@@ -258,12 +299,12 @@
     const 금 = () => { const ㄱ = document.createElement("div"); ㄱ.className = "계정금"; 계정메뉴.appendChild(ㄱ); };
     금();
     const 할일 = {
-      "닉네임 바꾸기": { 된다: true, 누르면: () => { 말하기(""); 걸음보이기("별명"); 제목.textContent = "닉네임 바꾸기"; 설명.textContent = "댓글 · 글쓴이 · 런처 · 채널 어디서나 이 이름이 나온다."; 취소.textContent = "닫기"; 막.hidden = false; } },
-      "비밀번호 바꾸기": { 된다: true, 누르면: () => { 말하기(""); 새비번제목 = "비밀번호 바꾸기"; 걸음보이기("새비번"); 취소.textContent = "닫기"; 막.hidden = false; } },
+      "닉네임 바꾸기": { 된다: true, 누르면: () => { 말하기(""); 걸음보이기("별명"); 제목.textContent = "닉네임 바꾸기"; 설명.textContent = "댓글에 나오는 이름이다. (세도비 런처를 쓰면 거기도 같이 바뀐다)"; 취소.textContent = "닫기"; 띄우기(); } },
+      "비밀번호 바꾸기": { 된다: true, 누르면: () => { 말하기(""); 새비번제목 = "비밀번호 바꾸기"; 걸음보이기("새비번"); 취소.textContent = "닫기"; 띄우기(); } },
       "초대 관리": { 된다: !계정정지(ㅅ), 수: 받은초대수(ㅅ), 누르면: () => 관리창열기("초대관리") },
       "회원 관리": { 된다: ㅅ.등급 === "admin", 누르면: () => 관리창열기("회원관리") },
       "게시글 비밀번호": { 된다: true, 누르면: () => {
-        if (ㅅ.등급 !== "teacher" && ㅅ.등급 !== "admin") return 알림("게시글 비밀번호는 선생님 등급부터 쓴다");
+        if (ㅅ.등급 !== "teacher" && ㅅ.등급 !== "admin") return 알림("선생님이 자기 글에 거는 번호다. 비공개 강의는 목록에서 그 강의를 누르고 번호를 넣어라");
         if (window.비공개) 비공개.비번정하기();
       } },
       "로그아웃": { 된다: true, 결: "빨강", 누르면: async () => {
@@ -287,7 +328,7 @@
   }
   단추.addEventListener("click", ㄴ => {
     const ㅅ = 회원.상태();
-    if (!ㅅ.들어왔나) return 열기("로그인");
+    if (!ㅅ.들어왔나) return 열기(기다리던걸음() || "로그인");
     if (ㅅ.나읽음 && !ㅅ.별명) return 열기();
     ㄴ.stopPropagation();
     if (계정메뉴 && 계정메뉴.hidden) 계정메뉴열기(); else 계정메뉴닫기();
