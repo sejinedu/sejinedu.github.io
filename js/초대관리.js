@@ -25,7 +25,7 @@ const 초대관리 = (() => {
     const ㅅ = 회원.상태();
     if (!ㅅ.들어왔나) return;
     try { 격자로(); } catch (오류) {}
-    try { if (window.회원관리) 회원관리.닫기(); } catch (오류) {}
+    try { if (window.회원관리 && 회원관리.닫기) 회원관리.닫기(); } catch (오류) {}
     document.getElementById("격자보기").hidden = true;
     칸.hidden = false;
     window.scrollTo({ top: 0 });

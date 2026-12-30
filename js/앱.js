@@ -1408,6 +1408,7 @@ function 격자로() {
   if (window.댓글) 댓글.닫기();
   보기칸.hidden = true;
   격자보기.hidden = false;
+  document.body.classList.remove("보는중");
   자막.떼기();
   재생기.끄기();
   찾기줄.hidden = true;
@@ -1436,6 +1437,7 @@ function 틀기(ㅇ) {
 
   격자보기.hidden = true;
   보기칸.hidden = false;
+  document.body.classList.add("보는중");
   옆목록그리기();
   상태밀기();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1769,6 +1771,9 @@ function 상태입히기(ㅅ) {
     경로 = (ㅅ && ㅅ.경로) ? [...ㅅ.경로] : [];
     고른아이디 = ㅅ ? (ㅅ.고른 || null) : null;
     강사거르개 = (ㅅ && ㅅ.강사) || "";
+    const 끊긴곳 = 경로.findIndex(ㄱ => !나무.찾기(ㄱ));
+    if (끊긴곳 >= 0) 경로 = 경로.slice(0, 끊긴곳);
+    if (고른아이디 && !나무.찾기(고른아이디)) 고른아이디 = 경로[경로.length - 1] || null;
 
     왼쪽그리기();
     격자그리기();
@@ -2094,8 +2099,10 @@ if (있나("자막공장")) 자막공장.다되면알려줘(아이디 => {
 });
 
 
-if (앞상태) 상태입히기(앞상태);
-else { 왼쪽그리기(); 격자그리기(); }
+if (앞상태) {
+  상태입히기(앞상태);
+  if (앞상태.봄 && !지금영상) try { history.replaceState(지금상태(), ""); } catch (오류) {}
+} else { 왼쪽그리기(); 격자그리기(); }
 
 window.앱다됐다 = true;
 

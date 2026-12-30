@@ -212,10 +212,12 @@ const 재생기 = (() => {
   }
 
 
+  let 풀어둠 = false;
   function 돌린폰맞추기() {
-    const 세로다 = window.innerHeight > window.innerWidth;
-    if (!세로다) 통.classList.remove("가로눕히기");
-    else if (통.classList.contains("가짜전체화면")) 통.classList.add("가로눕히기");
+    if (!전체화면중인가()) { 풀어둠 = false; return; }
+    if (window.innerHeight <= window.innerWidth) {
+      if (통.classList.contains("가로눕히기")) { 풀어둠 = true; 통.classList.remove("가로눕히기"); }
+    } else if (통.classList.contains("가짜전체화면") || 풀어둠) { 풀어둠 = false; 통.classList.add("가로눕히기"); }
   }
 
   function 이따가자리맞추기() {

@@ -658,8 +658,8 @@ body.전체화면중 { overflow: hidden; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  body:has(#보기:not([hidden])) header { display: none; }
-  body:has(#보기:not([hidden])) .오른쪽 { padding: 0; }
+  body.보는중 header { display: none; }
+  body.보는중 .오른쪽 { padding: 0; }
   header { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .오른쪽 { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .보기 .뒤로, .보기제목, .보기줄, .보기길, .옆목록 { display: none; }

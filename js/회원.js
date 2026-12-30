@@ -28,6 +28,7 @@ const 회원 = (() => {
       별명: 나 ? 나.nickname : null,
       등급: 나 ? 나.role : (표 ? "member" : null),
       이름표: 나 ? 나.public_id : null,
+      표낡음: !!(표 && 표.expires_at < Date.now() / 1000),
       나읽음,
       추천별명: (표 && 표.user && 표.user.이름) || "",
       런처로그인: !!(표 && 표.서버표),
@@ -35,10 +36,10 @@ const 회원 = (() => {
     };
   }
 
-  async function 부르기(길, { 방법 = "GET", 몸, 표붙임 = true, 머리 = {} } = {}) {
+  async function 부르기(길, { 방법 = "GET", 몸, 표붙임 = true, 머리 = {}, 끊기 } = {}) {
     const 머리들 = { apikey: 공개열쇠, "Content-Type": "application/json", ...머리 };
     if (표붙임 && 표) 머리들.Authorization = "Bearer " + 표.access_token;
-    const ㄷ = await fetch(주소 + 길, { method: 방법, headers: 머리들, body: 몸 ? JSON.stringify(몸) : undefined });
+    const ㄷ = await fetch(주소 + 길, { method: 방법, headers: 머리들, body: 몸 ? JSON.stringify(몸) : undefined, signal: 끊기 });
     const 글 = await ㄷ.text();
     let 값 = null;
     try { 값 = 글 ? JSON.parse(글) : null; } catch (오류) { 값 = 글; }
@@ -83,12 +84,14 @@ const 회원 = (() => {
     if (표.서버표) { if (await 서버표받기()) return true; 표 = null; 나 = null; 나읽음 = false; 알리기(); return false; }
     const 담긴 = 서랍읽기();
     if (담긴 && 담긴.refresh_token && 담긴.refresh_token !== 표.refresh_token) {
+      if (!담긴.user || !표.user || 담긴.user.id !== 표.user.id) { 나 = null; 채널 = null; 나읽음 = false; 채널읽은때 = 0; }
       표 = 담긴;
       if (표.expires_at - 60 > Date.now() / 1000) return true;
     }
     try {
       표담기(await 부르기("/auth/v1/token?grant_type=refresh_token",
-        { 방법: "POST", 몸: { refresh_token: 표.refresh_token }, 표붙임: false }));
+        { 방법: "POST", 몸: { refresh_token: 표.refresh_token }, 표붙임: false,
+          끊기: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }));
       return true;
     } catch (오류) {
       if (![400, 401, 403].includes(오류.상태)) return false;
@@ -139,7 +142,7 @@ const 회원 = (() => {
 
   async function 비밀번호바꾸기(새비번) {
     if (String(새비번 || "").length < 8) throw new Error("비밀번호는 여덟 자 이상으로 해라");
-    if (!(await 표챙기기())) throw new Error("로그인이 풀렸다. 다시 들어와라");
+    if (!(await 표챙기기())) throw new Error(표 ? "로그인 확인이 잠깐 안 된다 — 잠시 뒤에 다시 해라" : "로그인이 풀렸다. 다시 들어와라");
     try {
       await 부르기("/auth/v1/user", { 방법: "PUT", 몸: { password: 새비번 } });
     } catch (오류) {
@@ -255,7 +258,7 @@ const 회원 = (() => {
   async function 별명정하기(별명) {
     별명 = String(별명 || "").trim().replace(/\s+/g, " ");
     if (별명.length < 2 || 별명.length > 20) throw new Error("닉네임은 두 글자에서 스무 글자까지다");
-    if (!(await 표챙기기())) throw new Error("로그인이 풀렸다. 다시 들어와라");
+    if (!(await 표챙기기())) throw new Error(표 ? "로그인 확인이 잠깐 안 된다 — 잠시 뒤에 다시 해라" : "로그인이 풀렸다. 다시 들어와라");
     try {
       await 부르기("/rest/v1/site_members?user_id=eq." + encodeURIComponent(표.user.id),
         { 방법: "PATCH", 몸: { nickname: 별명 }, 머리: { Prefer: "return=minimal" } });
@@ -346,9 +349,10 @@ const 회원 = (() => {
 
   function 듣기(ㅎ) { 듣는이.add(ㅎ); return () => 듣는이.delete(ㅎ); }
 
-  async function 표붙여부르기(길, 거리) {
-    await 표챙기기();
-    return 부르기(길, 거리);
+  async function 표붙여부르기(길, 거리 = {}) {
+    if (await 표챙기기() || !표) return 부르기(길, 거리);
+    if (!거리.방법 || 거리.방법 === "GET" || /rpc\/site_open_post$/.test(길)) return 부르기(길, { ...거리, 표붙임: false });
+    throw new Error("로그인 확인이 잠깐 안 된다 — 잠시 뒤에 다시 해라");
   }
 
   const 밖에서온표 = 주소에온표();

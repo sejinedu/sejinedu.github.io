@@ -133,13 +133,13 @@ const 댓글 = (() => {
     칸.appendChild(목);
   }
 
-  let 다는중 = false;
+  let 다는중 = null;
   async function 달기(칸글, 단) {
-    if (다는중) return;
+    if (다는중 === 지금글.id) return;
     const 글 = 칸글.value.trim();
     if (!글) { 칸글.focus(); return; }
     const 글번호 = 지금글.id;
-    다는중 = true; 단.disabled = true;
+    다는중 = 글번호; 단.disabled = true;
     try {
       await 회원.부르기("/rest/v1/site_comments", {
         방법: "POST", 몸: { post_id: 글번호, body: 글 }, 머리: { Prefer: "return=minimal" }
@@ -147,7 +147,7 @@ const 댓글 = (() => {
     } catch (오류) {
       if (지금글 && 지금글.id === 글번호) 그리기("못 달았다 — " + 오류.message, "탈");
       return;
-    } finally { 다는중 = false; }
+    } finally { if (다는중 === 글번호) 다는중 = null; }
     if (!지금글 || 지금글.id !== 글번호) return;
     const 지금칸 = document.getElementById("댓글글");
     if (지금칸) 지금칸.value = "";

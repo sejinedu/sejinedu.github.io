@@ -17,7 +17,7 @@ const 수식 = (() => {
     if (준비됨) return Promise.resolve(true);
     if (부르는중) return 부르는중;
     부르는중 = (async () => {
-      const 판 = window.판 || "0";
+      const 판 = "1";
       await 파일하나(() => {
         const ㄹ = document.createElement("link");
         ㄹ.rel = "stylesheet";

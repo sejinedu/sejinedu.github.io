@@ -18,22 +18,21 @@
 <meta name="apple-mobile-web-app-title" content="세진 과학">
 <title>세진 과학</title>
 <link rel="icon" href="자산/아이콘.png" type="image/png">
-<link rel="apple-touch-icon" href="자산/아이콘.png">
 
 <script>
-window.미리판 = "3.24";
+window.미리판 = "3.25";
 window.저장소창구 = {
   주소: "https://burwsvkcaiqfiymdptex.supabase.co/rest/v1/",
   공개열쇠: "sb_publishable_Yxaq9Rbth3NUmcREMwlbSg_qaXpoLVy",
   단원길: "site_units?select=id,parent_id,name,sort&order=sort.asc,created_at.asc",
-  글길: "site_posts_view?select=id,unit_id,title,body,youtube_id,created_at,author_id,author_name,is_private,locked&order=created_at.asc"
+  글길: "site_posts_view?select=id,unit_id,title,youtube_id,created_at,author_id,author_name,is_private,locked&order=created_at.asc"
 };
 (function () {
   window.실을차례 = ["js/기록소.js", "js/단원.js", "js/동영상.js",
               "자료/영상목록.js", "js/저장소자료.js", "js/나무.js",
               "js/영상창고.js", "js/자막공장.js", "js/재생기.js", "js/수식.js", "js/caption-layout.js", "js/자막.js", "js/앱.js",
-              "js/회원.js", "js/로그인창.js", "js/과목단원고르개.js", "js/댓글.js", "js/올리기창.js", "js/순서손잡이.js", "js/유튜브가져오기창.js", "js/회원관리.js",
-              "js/비공개.js", "js/단원관리.js", "js/초대관리.js"];
+              "js/회원.js", "js/로그인창.js", "js/댓글.js",
+              "js/비공개.js"];
 
   window.미리받기 = function (판) {
     ["css/스타일.css"].concat(window.실을차례).forEach(function (ㄱ, ㅈ) {
@@ -435,8 +434,6 @@ window.addEventListener("unhandledrejection", function (ㅇ) {
     var 스타일주소 = "css/스타일.css?v=" + 판;
     if (판 !== window.미리판) window.미리받기(판);
 
-    document.querySelector('link[rel="icon"]').href = "자산/아이콘.png?v=" + 판;
-    document.getElementById("로고").src = "자산/아이콘.png?v=" + 판;
 
     var 링 = document.createElement("link");
     링.rel = "stylesheet";
@@ -445,8 +442,34 @@ window.addEventListener("unhandledrejection", function (ㅇ) {
     링.onerror = function () { document.body.classList.add("들어옴"); };
     document.head.appendChild(링);
 
+    var 실은것 = {};
+    window.나중싣기 = function (길들) {
+      길들.forEach(function (ㄱ) {
+        if (실은것[ㄱ]) return;
+        var 미리 = document.createElement("link");
+        미리.rel = "preload"; 미리.as = "script"; 미리.href = ㄱ + "?v=" + 판;
+        document.head.appendChild(미리);
+      });
+      return 길들.reduce(function (앞, ㄱ) {
+        return 앞.then(function () {
+          return 실은것[ㄱ] = 실은것[ㄱ] || new Promise(function (풀기) {
+            스크립트(ㄱ + "?v=" + 판, 풀기, function () { delete 실은것[ㄱ]; 풀기(); });
+          });
+        });
+      }, Promise.resolve());
+    };
+    function 등급에맞게싣기(ㅅ) {
+      if (!ㅅ || !ㅅ.들어왔나) return;
+      var 선생 = ㅅ.등급 === "teacher" || ㅅ.등급 === "admin", 길들 = ["js/초대관리.js"];
+      if (선생) 길들.push("js/과목단원고르개.js", "js/올리기창.js");
+      if (ㅅ.등급 === "admin") 길들.push("js/순서손잡이.js", "js/회원관리.js", "js/단원관리.js");
+      if (선생 && window.주인인가) 길들.push("js/유튜브가져오기창.js");
+      window.나중싣기(길들);
+    }
+
     (function 다음(ㅈ) {
       if (ㅈ >= 차례.length) {
+        if (window.회원 && 회원.듣기) { 회원.듣기(등급에맞게싣기); 등급에맞게싣기(회원.상태()); }
         setTimeout(function () {
           if (window.앱다됐다) return;
           탈띄우기(
@@ -458,7 +481,7 @@ window.addEventListener("unhandledrejection", function (ㅇ) {
         }, 2500);
         return;
       }
-      var 없어도됨 = /^js\/(회원|로그인창|댓글|저장소자료|올리기창|순서손잡이|유튜브가져오기창|과목단원고르개|회원관리|비공개|단원관리|초대관리)\.js$/.test(차례[ㅈ]);
+      var 없어도됨 = /^js\/(회원|로그인창|댓글|저장소자료|비공개)\.js$/.test(차례[ㅈ]);
       스크립트(차례[ㅈ] + "?v=" + 판,
         function () {
           if (차례[ㅈ] === "js/저장소자료.js" && window.저장소준비) {
