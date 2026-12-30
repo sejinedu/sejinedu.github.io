@@ -290,7 +290,7 @@ body.영상끄는중 .뒷막 { pointer-events: none; }
   border: 1px solid var(--테두리); border-radius: 8px;
   padding: 10px 12px; font-size: .9rem;
 }
-.연결칸 input::placeholder { color: #4d5763; }
+.연결칸 input::placeholder { color: #7f8996; }
 .연결칸 input:focus { outline: none; border-color: var(--악센트); }
 
 .연결말 { min-height: 18px; margin-top: 12px; font-size: .8rem; color: var(--흐린글); overflow-wrap: anywhere; }
@@ -347,7 +347,6 @@ body.주인 .카드 { touch-action: none; }
 .없음 { font-size: .72rem; color: var(--흐린글); text-align: center; padding: 8px; line-height: 1.4; }
 
 .카드제목 { font-size: .93rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.카드아래 { display: flex; gap: 11px; margin-top: 4px; font-size: .79rem; color: var(--흐린글); flex-wrap: wrap; }
 .강사이름 { color: var(--악센트); }
 .하트.내가 { color: #d97a86; }
 
@@ -464,7 +463,7 @@ body.전체화면중 { overflow: hidden; }
   background: var(--판); border: 1px solid var(--테두리); color: var(--흐린글);
   height: 34px; padding: 0 14px; border-radius: 7px; font-size: .82rem; line-height: 1;
 }
-.밑단추.꺼짐 { color: #6b7681; }
+.밑단추.꺼짐 { color: #8b96a2; }
 .밑단추:focus-visible { outline: 2px solid var(--악센트); outline-offset: 2px; }
 
 .크기통 { position: relative; }
@@ -663,7 +662,7 @@ body.전체화면중 { overflow: hidden; }
   header { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .오른쪽 { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .보기 .뒤로, .보기제목, .보기줄, .보기길, .옆목록 { display: none; }
-  .보기 .화면칸 { height: 100vh; aspect-ratio: auto; margin: 0; width: 100%; border-radius: 0; }
+  .보기 .화면칸 { height: 100vh; height: 100dvh; aspect-ratio: auto; margin: 0; width: 100%; border-radius: 0; }
   .왼쪽 { top: 0; }
 }
 
@@ -954,7 +953,7 @@ body.로그인안됨 { padding-top: 46px; }
   height: 30px; padding: 0 12px; border-radius: 6px; font-size: .84rem; font-weight: 700; white-space: nowrap;
 }
 .영상올리기단추[hidden] { display: none; }
-.올리기창 { max-height: calc(100vh - 40px); overflow-y: auto; }
+.올리기창 { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; }
 .올리기창 select, .올리기창 textarea {
   width: 100%; box-sizing: border-box; background: var(--판); border: 1px solid var(--테두리);
   border-radius: 8px; color: var(--글); padding: 10px 12px; font: inherit; font-size: .9rem;
@@ -1107,7 +1106,7 @@ body.순서끄는중, body.순서끄는중 * { cursor: grabbing !important; user
 }
 .판찾기 input:focus { outline: none; border-color: var(--악센트); }
 .판찾기 button { height: 32px; padding: 0 13px; border: 1px solid var(--테두리); border-radius: 0 6px 6px 0; background: var(--판밝게); color: var(--글); font-size: .84rem; }
-.쪽줄 { display: flex; justify-content: center; margin: 18px 0 6px; }
+.쪽줄 { display: flex; flex-wrap: wrap; row-gap: 6px; justify-content: center; margin: 18px 0 6px; }
 .쪽줄 button {
   min-width: 38px; height: 36px; padding: 0 8px; background: none; color: var(--글);
   border: 1px solid var(--테두리); margin-left: -1px; font-size: .9rem; font-variant-numeric: tabular-nums;
@@ -1259,8 +1258,8 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 .업데이트 .업데이트글자 { display: none !important; }
 .머리오른쪽 .업데이트 { width: 32px; padding: 0; }
 .가로칸창 {
-  width: min(720px, calc(100vw - 32px)); min-width: 420px; min-height: 380px;
-  max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
+  width: min(720px, calc(100vw - 32px)); min-width: 420px; min-height: min(380px, calc(100vh - 32px)); min-height: min(380px, calc(100dvh - 32px));
+  max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
   resize: both; overflow: auto; display: flex; flex-direction: column;
 }
 .가로칸창 .연결칸 { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; column-gap: 12px; margin-top: 12px; }
@@ -1308,8 +1307,9 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 @media (max-width: 700px) { .글머리윗줄 .영상밑줄 { margin-left: auto; } }
 
 .글머리윗줄 .영상밑줄 #자막끄기 { display: none !important; }
-.밑단추.꺼짐 { opacity: .55; }
+.밑단추.꺼짐 { opacity: .8; }
 .밑단추.기호단추 { display: inline-flex; align-items: center; justify-content: center; width: 38px; padding: 0; }
+.밑단추.기호단추[hidden] { display: none; }
 .켬끔줄 { padding: 6px 4px 2px; border-top: 1px solid rgba(211,216,222,.14); margin-top: 6px; }
 .켬끔단추 {
   display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 6px;
@@ -1481,7 +1481,7 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 .학원표 .칸저장 { color: var(--흐린글); }
 .학원표 .칸저장.넘침, .학원표 .칸상태.정지됨 { color: #e08b96; font-weight: 700; }
 .학원표 .칸단추 { display: flex; justify-content: flex-end; }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .학원표 .글표머리 { display: none; }
   .학원표 .글표줄 { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "제목 상태" "메일 메일" "인원 저장" "한도 한도" "단추 단추"; row-gap: 4px; }
   .학원표 .칸한도 { grid-area: 한도; }
@@ -1519,10 +1519,27 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 .격자보기 { scroll-margin-top: calc(var(--머리높이) + env(safe-area-inset-top, 0px) + 12px); }
 @media (pointer: coarse) {
   .판찾기 input, .단원고르개, .연결칸 input[type="text"]:not([maxlength="4"]), .연결칸 input[type="email"], .연결칸 input[type="password"]:not([maxlength="4"]),
-  .올리기창 select, .올리기창 textarea, .댓글쓰기 textarea, .회원관리 input, .회원관리 select { font-size: 16px; }
+  .올리기창 select, .올리기창 textarea, .댓글쓰기 textarea, .회원관리 input, .회원관리 select,
+  .선생틀 input[type="text"], .선생틀 input[type="email"] { font-size: 16px; }
+  .글단추 { padding: 9px 0; }
+  .댓글지우기 { padding: 8px 10px; margin: -6px -8px -6px auto; }
+  .선생작은단추 { padding: 9px 12px; }
+  .선생표 .칸단추 { gap: 8px; }
+  .쓸기판.위 { clip-path: polygon(0 0, calc(100% - 150px) 0, calc(100% - 150px) 52px, 100% 52px, 100% 100%, 0 100%); }
 }
 .보기 .영상통.가짜전체화면:not(.가로눕히기) { margin: 0; }
 @media (max-height: 500px) and (orientation: landscape) {
   .보기 .영상통:not(.가로눕히기) { margin: 0; width: 100%; }
   .글머리, .보기가운데 > .글머리 { margin-left: 0; margin-right: 0; }
+  body.보는중 .보기가운데 > :not(.영상통) { margin-left: max(14px, env(safe-area-inset-left, 0px)); margin-right: max(14px, env(safe-area-inset-right, 0px)); }
 }
+@media (max-width: 900px) { .글제목 { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } }
+@media (max-width: 370px) {
+  .글머리셈 .보기셈, .글머리칸, .글머리셈 .보기강사, .글머리셈 .강사이름칸 { font-size: .7rem; }
+  .글머리셈 > *:not(:empty):not([hidden]) + *:not(:empty):not([hidden])::before { margin: 0 3px; }
+}
+.계정메뉴 { max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); overflow-y: auto; }
+.머리오른쪽 .로그인단추.들어옴 { justify-content: flex-start; }
+.보기 .영상통:fullscreen { border: 0; border-radius: 0; }
+.보기 .영상통.가짜전체화면 { border: 0; }
+html:has(body.전체화면중) { overflow: hidden; }

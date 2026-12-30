@@ -61,7 +61,8 @@ const 댓글 = (() => {
     if (지금글.잠김) {
       const 답 = window.비공개 && 지금영상 ? await 비공개.다시받기(지금영상) : null;
       if (내차례 !== 차례번호) return;
-      if (답) 목록 = 답.comments || [];
+      if (!답) throw new Error("목록을 못 새로 받았다");
+      목록 = 답.comments || [];
       그리기();
       return;
     }
@@ -72,12 +73,15 @@ const 댓글 = (() => {
     그리기();
   }
 
+  let 남긴글 = {}, 남긴이 = null;
   function 그리기(말, 결) {
     if (!지금글) { 칸.hidden = true; return; }
     const ㅅ = 회원.상태();
     칸.hidden = false;
     const 옛칸 = document.getElementById("댓글글");
-    const 쓰던글 = 옛칸 && 옛칸.dataset.글 === 지금글.id ? 옛칸.value : "";
+    if (옛칸) 남긴글[옛칸.dataset.글] = 옛칸.value;
+    if (ㅅ.이름표) { if (남긴이 && 남긴이 !== ㅅ.이름표) 남긴글 = {}; 남긴이 = ㅅ.이름표; }
+    const 쓰던글 = 남긴글[지금글.id] || "";
     const 쓰던중 = !!쓰던글 && document.activeElement === 옛칸;
     칸.replaceChildren();
 
@@ -148,6 +152,7 @@ const 댓글 = (() => {
       if (지금글 && 지금글.id === 글번호) 그리기("못 달았다 — " + 오류.message, "탈");
       return;
     } finally { if (다는중 === 글번호) 다는중 = null; }
+    delete 남긴글[글번호];
     if (!지금글 || 지금글.id !== 글번호) return;
     const 지금칸 = document.getElementById("댓글글");
     if (지금칸) 지금칸.value = "";
@@ -158,12 +163,19 @@ const 댓글 = (() => {
   async function 지우기(ㄷ, 내것) {
     const 물음 = 내것 ? "이 댓글을 지울까?" : "「" + ㄷ.author_name + "」 의 댓글을 지울까? (관리자)";
     if (!confirm(물음)) return;
+    const 글번호 = 지금글 && 지금글.id;
     try {
       await 회원.부르기("/rest/v1/site_comments?id=eq." + ㄷ.id, { 방법: "DELETE", 머리: { Prefer: "return=minimal" } });
-      await 목록읽기();
-      if (목록.some(ㄱ => ㄱ.id === ㄷ.id)) 그리기("못 지웠다 — 지울 권한이 없다", "탈");
     } catch (오류) {
-      그리기("못 지웠다 — " + 오류.message, "탈");
+      if (지금글 && 지금글.id === 글번호) 그리기("못 지웠다 — " + 오류.message, "탈");
+      return;
+    }
+    if (!지금글 || 지금글.id !== 글번호) return;
+    try {
+      await 목록읽기();
+      if (지금글 && 지금글.id === 글번호 && 목록.some(ㄱ => ㄱ.id === ㄷ.id)) 그리기("못 지웠다 — 지울 권한이 없다", "탈");
+    } catch (오류) {
+      if (지금글 && 지금글.id === 글번호) 그리기("지우라고 보냈다 — 목록은 못 새로 받았다. 새로고침해라", "탈");
     }
   }
 

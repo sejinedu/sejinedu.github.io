@@ -28,6 +28,7 @@ const 초대관리 = (() => {
     try { if (window.회원관리 && 회원관리.닫기) 회원관리.닫기(); } catch (오류) {}
     document.getElementById("격자보기").hidden = true;
     칸.hidden = false;
+    if (window.관리판상태밀기) 관리판상태밀기("초대관리");
     window.scrollTo({ top: 0 });
     머리그리기();
     칸.appendChild(만들기("p", "회원말", "불러오는 중…"));

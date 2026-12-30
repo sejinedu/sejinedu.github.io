@@ -66,11 +66,14 @@ const 자막 = (() => {
     if (받는중[아이디]) return 받는중[아이디];
 
     const 파일 = 파일에서(아이디);
-    받는중[아이디] = 저장소에서(아이디).then(ㄱ => {
-      if (!ㄱ) return 파일;
-      const 놓기 = () => { 담긴것[아이디] = ㄱ; (window.자막모음 = window.자막모음 || {})[아이디] = ㄱ; };
-      놓기(); 파일.then(놓기);
-      return ㄱ;
+    받는중[아이디] = new Promise(풀기 => {
+      저장소에서(아이디).then(ㄱ => {
+        if (!ㄱ) return 풀기(파일);
+        const 놓기 = () => { 담긴것[아이디] = ㄱ; (window.자막모음 = window.자막모음 || {})[아이디] = ㄱ; };
+        놓기(); 파일.then(놓기);
+        풀기(ㄱ);
+      });
+      파일.then(ㄱ => { if (ㄱ) setTimeout(() => 풀기(ㄱ), 2500); });
     });
     return 받는중[아이디];
   }
@@ -79,10 +82,15 @@ const 자막 = (() => {
     const 창 = window.저장소창구;
     if (!창 || !창.공개열쇠) return null;
     try {
-      const ㄷ = await fetch(창.주소 + "site_captions?select=data&youtube_id=eq." + encodeURIComponent(아이디),
-                            { headers: { apikey: 창.공개열쇠 }, cache: "no-store" });
-      if (!ㄷ.ok) return null;
-      const 줄 = (await ㄷ.json())[0];
+      const 길 = "site_captions?select=data&youtube_id=eq." + encodeURIComponent(아이디);
+      let 줄들;
+      if (window.회원 && 회원.상태().들어왔나) 줄들 = await 회원.부르기("/rest/v1/" + 길);
+      else {
+        const ㄷ = await fetch(창.주소 + 길, { headers: { apikey: 창.공개열쇠 }, cache: "no-store" });
+        if (!ㄷ.ok) return null;
+        줄들 = await ㄷ.json();
+      }
+      const 줄 = (줄들 || [])[0];
       const 자료 = 줄 && 줄.data && Array.isArray(줄.data.줄) && 줄.data.줄.length ? 줄.data : null;
       if (자료) {
         (window.자막모음 = window.자막모음 || {})[아이디] = 자료;
@@ -285,10 +293,12 @@ const 자막 = (() => {
     async 붙이기(아이디) {
       떼기();
       const 내차례 = 차례번호;
+      const 그리개 = (typeof 수식 !== "undefined") ? 수식.부르기() : Promise.resolve();
       const [묶음] = await Promise.all([
         불러오기(아이디),
-        (typeof 수식 !== "undefined") ? 수식.부르기() : Promise.resolve()
+        Promise.race([그리개, new Promise(ㄷ => setTimeout(ㄷ, 3000))])
       ]);
+      그리개.then(() => { if (내차례 === 차례번호 && 앞선자리 >= 0) 앞선자리 = -2; });
       if (내차례 !== 차례번호) return null;
       if (!묶음 || !묶음.줄 || !묶음.줄.length) return null;
       지금줄들 = 묶음.줄;

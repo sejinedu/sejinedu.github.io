@@ -85,13 +85,29 @@ window.저장소준비 = (async () => {
   const 로그인했나 = () => !!(window.회원 && typeof 회원.상태 === "function" && 회원.상태().들어왔나);
 
   let 받는중 = false;
+  function 나무바꾸기(단원들) {
+    나무.갈아끼우기(나무로(단원들));
+    const 끊긴곳 = 경로.findIndex(ㄱ => !나무.찾기(ㄱ));
+    if (끊긴곳 >= 0) 경로 = 경로.slice(0, 끊긴곳);
+    if (고른아이디 && !나무.찾기(고른아이디)) 고른아이디 = 경로[경로.length - 1] || null;
+    try { 왼쪽그리기(); } catch (오류) {}
+  }
+  let 못찾은단원 = "";
   window.저장소새로받기 = async () => {
     if (받는중 || !window.저장소가원본 || !window.앱다됐다 || !Array.isArray(window.동영상목록)) return;
     받는중 = true;
     try {
       const 내표 = 로그인했나();
       const 새것 = 내표 ? await 회원.부르기("/rest/v1/" + 창.글길) : await 받기(창.글길);
-      if (글맞추기(새것)) { if (!내표) 담기({ 글들: 새것 }); 다시그리기(); }
+      let 나무바뀜 = false;
+      const 모르는것 = Array.isArray(새것) ? 새것.filter(ㄱ => ㄱ.unit_id && !나무.찾기(ㄱ.unit_id)).map(ㄱ => ㄱ.unit_id).join() : "";
+      if (모르는것 && 모르는것 !== 못찾은단원) {
+        const 단원들 = await 받기(창.단원길);
+        if (Array.isArray(단원들) && 단원들.length) { 나무바꾸기(단원들); 담기({ 단원들 }); 나무바뀜 = true; 못찾은단원 = 모르는것; }
+      }
+      const 글바뀜 = 글맞추기(새것);
+      if (글바뀜 && !내표) 담기({ 글들: 새것 });
+      if (글바뀜 || 나무바뀜) 다시그리기();
     } catch (오류) {   }
     finally { 받는중 = false; }
   };
@@ -129,7 +145,7 @@ window.저장소준비 = (async () => {
     새답.then(async ㄱ => {
       while (!window.앱다됐다) await 쉬기(50);
       let 바뀜 = JSON.stringify(ㄱ.단원들) !== JSON.stringify(지난것.단원들);
-      if (바뀜) { 나무.갈아끼우기(나무로(ㄱ.단원들)); try { 왼쪽그리기(); } catch (오류) {} }
+      if (바뀜) 나무바꾸기(ㄱ.단원들);
       if (로그인했나()) window.저장소새로받기();
       else if (글맞추기(ㄱ.글들)) 바뀜 = true;
       if (바뀜) 다시그리기();

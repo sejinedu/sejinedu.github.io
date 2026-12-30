@@ -95,6 +95,8 @@
     ], x, y);
   }
 
+  window.단원메뉴열기 = 우클릭메뉴;
+
   function 더하기단추(글, 누르면, 설명) {
     const ㄷ = document.createElement("button");
     ㄷ.type = "button";

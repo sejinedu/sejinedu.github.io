@@ -984,7 +984,10 @@ function 게시판표그리기(묶음) {
       if (ㄴ.target.closest(".작성자누르기")) { 강사고르기((ㅇ.강사 || "").trim()); return; }
       if (ㄴ.target.closest(".공개딱지.누름")) { if (window.비공개) 비공개.바꾸기(ㅇ); return; }
       if (!(ㅇ.아이디 || "").trim() && ㅇ.잠김) {
-        if (window.비공개) 비공개.열기(ㅇ).then(됐나 => { if (됐나 && (ㅇ.아이디 || "").trim()) 틀기(ㅇ); });
+        if (window.비공개) {
+          const 앞 = JSON.stringify(지금상태());
+          비공개.열기(ㅇ).then(됐나 => { if (됐나 && (ㅇ.아이디 || "").trim() && 앞 === JSON.stringify(지금상태())) 틀기(ㅇ); });
+        }
         return;
       }
       if ((ㅇ.아이디 || "").trim()) 틀기(ㅇ);
@@ -1060,6 +1063,7 @@ function 길줄만들기(묶음) {
   고르개.value = 고른아이디 || 교과.마디.아이디;
   고르개.addEventListener("change", () => {
     고른아이디 = 고르개.value;
+    찾을말 = ""; 지금쪽 = 1;
     격자그리기();
     상태밀기();
     const 새고르개 = 목록머리.parentNode.querySelector(".단원고르개");
@@ -1402,9 +1406,28 @@ document.getElementById("지금제목").addEventListener("contextmenu", ㄴ => {
   카드메뉴열기(지금영상, ㄴ.clientX, ㄴ.clientY);
 });
 
-function 격자로() {
+const 글메뉴단추 = document.getElementById("글메뉴단추");
+function 글메뉴단추칠하기() {
+  if (!글메뉴단추) return;
+  const ㅅ = window.회원 ? 회원.상태() : {};
+  글메뉴단추.hidden = !(지금영상 && 지금영상.고유 && window.저장소가원본 &&
+    (ㅅ.등급 === "admin" || (ㅅ.등급 === "teacher" && 지금영상.글쓴이 && 지금영상.글쓴이 === ㅅ.이름표)));
+}
+if (글메뉴단추) 글메뉴단추.addEventListener("click", ㄴ => {
+  ㄴ.stopPropagation();
+  if (!지금영상) return;
+  const ㅂ = 글메뉴단추.getBoundingClientRect();
+  카드메뉴열기(지금영상, ㅂ.left, ㅂ.bottom + 6);
+});
+if (window.회원 && 회원.듣기) 회원.듣기(글메뉴단추칠하기);
+
+function 관리판닫기() {
   if (window.회원관리 && typeof window.회원관리.닫기 === "function") window.회원관리.닫기();
   if (window.초대관리 && typeof window.초대관리.닫기 === "function") window.초대관리.닫기();
+}
+
+function 격자로() {
+  관리판닫기();
   if (window.댓글) 댓글.닫기();
   보기칸.hidden = true;
   격자보기.hidden = false;
@@ -1418,7 +1441,9 @@ function 격자로() {
 }
 
 function 틀기(ㅇ) {
+  관리판닫기();
   지금영상 = ㅇ;
+  글메뉴단추칠하기();
   const 아이디 = ㅇ.아이디.trim();
   if (있나("기록소") && 기록소.여럿물어보기) 기록소.여럿물어보기([아이디]);
 
@@ -1763,9 +1788,15 @@ function 상태밀기() {
   try { history.pushState(지금상태(), ""); } catch (오류) {   }
 }
 
+window.관리판상태밀기 = function (판) {
+  if (되돌리는중) return;
+  try { if (history.state && history.state.판 === 판) return; history.pushState({ ...지금상태(), 판 }, ""); } catch (오류) {}
+};
+
 function 상태입히기(ㅅ) {
   되돌리는중 = true;
   try {
+    const 앞자리 = (고른아이디 || "") + "|" + 강사거르개;
     메뉴닫기(); 연결창닫기(); 서랍닫기();
 
     경로 = (ㅅ && ㅅ.경로) ? [...ㅅ.경로] : [];
@@ -1775,13 +1806,15 @@ function 상태입히기(ㅅ) {
     if (끊긴곳 >= 0) 경로 = 경로.slice(0, 끊긴곳);
     if (고른아이디 && !나무.찾기(고른아이디)) 고른아이디 = 경로[경로.length - 1] || null;
 
-    왼쪽그리기();
-    격자그리기();
+    if (앞자리 !== (고른아이디 || "") + "|" + 강사거르개) { 찾을말 = ""; 지금쪽 = 1; }
 
     const 볼것 = ㅅ && ㅅ.봄
       ? window.동영상목록.find(ㅇ => (ㅇ.아이디 || "").trim() === ㅅ.봄)
       : null;
-    if (볼것) 틀기(볼것); else 격자로();
+    if (!볼것) 격자로();
+    왼쪽그리기();
+    격자그리기();
+    if (볼것) 틀기(볼것);
   } finally {
     되돌리는중 = false;
   }

@@ -35,6 +35,7 @@ const 순서손잡이 = (() => {
   function 끌기붙이기(항목, 쪽, 놓으면) {
     if (항목.dataset.손잡이) return;
     항목.dataset.손잡이 = "1";
+    항목.addEventListener("touchmove", ㅌ => { if (document.body.classList.contains("순서끄는중") && ㅌ.cancelable) ㅌ.preventDefault(); }, { passive: false });
     항목.addEventListener("pointerdown", 시작 => {
       if (!관리자인가() || 시작.button !== 0) return;
       const 손가락 = 시작.pointerType !== "mouse";
@@ -80,6 +81,10 @@ const 순서손잡이 = (() => {
         const 과녁 = document.querySelector(".놓일자리");
         const 앞인가 = 과녁 && 과녁.classList.contains("앞");
         끝();
+        if (손가락 && Math.hypot(ㅁ.clientX - 시작.clientX, ㅁ.clientY - 시작.clientY) < 10) {
+          if (window.단원메뉴열기) window.단원메뉴열기(항목.dataset.아이디, ㅁ.clientX, ㅁ.clientY + 12);
+          return;
+        }
         if (!과녁) return;
         await 놓으면(항목, 과녁, 앞인가, 형제들());
       };
@@ -97,7 +102,11 @@ const 순서손잡이 = (() => {
       window.addEventListener("pointerup", 놓음);
       window.addEventListener("pointercancel", 끝);
     });
-    항목.addEventListener("contextmenu", ㄴ => { if (관리자인가()) ㄴ.preventDefault(); });
+    항목.addEventListener("contextmenu", ㄴ => {
+      if (!관리자인가()) return;
+      ㄴ.preventDefault();
+      if (document.body.classList.contains("순서끄는중")) ㄴ.stopPropagation();
+    });
   }
 
   const 줄세우기 = (형제들, 끈것, 과녁, 앞인가) => {

@@ -164,7 +164,7 @@ const 비공개 = (() => {
     ㅇ.아이디 = ㄹ.youtube_id || "";
     ㅇ.본문 = ㄹ.body || "";
     ㅇ.열린댓글 = Array.isArray(ㄹ.comments) ? ㄹ.comments : [];
-    if (ㄹ.captions && ㅇ.아이디 && window.자막 && 자막.넣기) 자막.넣기(ㅇ.아이디, ㄹ.captions);
+    if (ㄹ.captions && ㅇ.아이디 && typeof 자막 !== "undefined" && 자막.넣기) 자막.넣기(ㅇ.아이디, ㄹ.captions);
   }
 
   async function 열기(ㅇ) {

@@ -160,7 +160,7 @@ const 회원 = (() => {
     try {
       const ㄹ = await 부르기("/auth/v1/settings", { 표붙임: false });
       열린문 = Object.keys(밖의문이름).filter(ㅁ => ㄹ && ㄹ.external && ㄹ.external[ㅁ]);
-    } catch (오류) { 열린문 = []; }
+    } catch (오류) { return []; }
     return 열린문;
   }
   function 밖으로가기(어디) {
@@ -229,10 +229,15 @@ const 회원 = (() => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(메일)) throw new Error("메일 주소를 다시 봐라");
     if (String(비번 || "").length < 8) throw new Error("비밀번호는 여덟 자 이상으로 해라");
     const ㄹ = await 부르기("/auth/v1/signup", { 방법: "POST", 몸: { email: 메일, password: 비번 }, 표붙임: false });
-    if (ㄹ && ㄹ.user && Array.isArray(ㄹ.user.identities) && ㄹ.user.identities.length === 0)
-      throw new Error("이미 가입된 메일이다. 「로그인」 으로 들어가라");
+    const 사람 = ㄹ && (ㄹ.user || ㄹ);
+    if (사람 && !ㄹ.access_token && Array.isArray(사람.identities) && 사람.identities.length === 0)
+      throw new Error("이미 가입된 메일이다. 「로그인」 이나 구글로 들어가라 — 비밀번호를 모르면 「비밀번호 찾기」");
     if (ㄹ && ㄹ.access_token) { 표담기(ㄹ); await 나읽기(); return { 바로됨: true }; }
     return { 바로됨: false };
+  }
+
+  async function 가입번호다시(메일) {
+    try { await 부르기("/auth/v1/resend", { 방법: "POST", 몸: { type: "signup", email: String(메일).trim() }, 표붙임: false }); } catch (오류) {}
   }
 
   async function 가입확인(메일, 번호) {
@@ -345,12 +350,29 @@ const 회원 = (() => {
   }
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) 런처로들어오기(); });
+  window.addEventListener("storage", ㄴ => {
+    if (ㄴ.key !== 서랍열쇠 || (표 && 표.서버표)) return;
+    const 새 = 서랍읽기();
+    const 같은가 = !!(새 && 표 && 새.user && 표.user && 새.user.id === 표.user.id);
+    if (!새 && !표) return;
+    표 = 새;
+    if (같은가) return;
+    나 = null; 채널 = null; 나읽음 = false; 채널읽은때 = 0;
+    알리기();
+    if (표) 나읽기();
+  });
+  const 서버표다시 = () => { if (!표 && window.주인인가) 서버표받기().then(됐나 => { if (됐나) 나읽기(); }); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) 서버표다시(); });
+  window.addEventListener("focus", 서버표다시);
   window.addEventListener("focus", () => 런처로들어오기());
 
   function 듣기(ㅎ) { 듣는이.add(ㅎ); return () => 듣는이.delete(ㅎ); }
 
   async function 표붙여부르기(길, 거리 = {}) {
-    if (await 표챙기기() || !표) return 부르기(길, 거리);
+    const 있었나 = !!표, 됐나 = await 표챙기기();
+    if (!됐나 && 있었나 && !표 && 거리.방법 && 거리.방법 !== "GET" && !/rpc\/site_open_post$/.test(길))
+      throw new Error("로그인이 풀렸다 — 다시 로그인해라");
+    if (됐나 || !표) return 부르기(길, 거리);
     if (!거리.방법 || 거리.방법 === "GET" || /rpc\/site_open_post$/.test(길)) return 부르기(길, { ...거리, 표붙임: false });
     throw new Error("로그인 확인이 잠깐 안 된다 — 잠시 뒤에 다시 해라");
   }
@@ -371,7 +393,7 @@ const 회원 = (() => {
     try { 쪽지("크롬이 「로컬 네트워크 기기 접근」 을 물으면 「허용」 — 런처 로그인을 이어받는 길이다"); } catch (오류) {}
   }, 800);
 
-  return { 상태, 비번로그인, 가입하기, 가입확인, 번호받기, 번호넣기, 별명정하기, 나가기, 나읽기, 듣기,
+  return { 상태, 비번로그인, 가입하기, 가입확인, 가입번호다시, 번호받기, 번호넣기, 별명정하기, 나가기, 나읽기, 듣기,
            밖의문들, 밖으로가기, 밖의문이름, 밖에서왔나: () => 밖에서왔나, 밖의탈: () => 밖의탈,
            비밀번호바꾸기, 채널읽기, 학원부르기,
            처음할일: () => 처음할일, 할일끝: () => { 처음할일 = ""; },

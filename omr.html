@@ -46,9 +46,10 @@
   .줄.주의 { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.45); }
   .돌기 { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--옅은); border-top-color: transparent; border-radius: 50%; animation: 돌 0.9s linear infinite; vertical-align: -1px; margin-right: 6px; }
   @keyframes 돌 { to { transform: rotate(360deg); } }
-  #캠 { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-bottom: env(safe-area-inset-bottom); }
-  #틀 { position: relative; flex: none; width: min(100vw, calc((100vh - 150px) * 0.75)); width: min(100vw, calc((100dvh - 150px) * 0.75)); aspect-ratio: 3 / 4; overflow: hidden; background: #111; }
-  #틀 video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #캠 { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-bottom: env(safe-area-inset-bottom); }
+  #틀 { position: relative; flex: none; width: min(100vw, calc((100vh - 150px) * 0.75)); width: min(100vw, calc((100dvh - 150px) * 0.75)); height: min(133.33vw, calc(100vh - 150px)); aspect-ratio: 3 / 4; overflow: hidden; background: #111; }
+  @supports (aspect-ratio: 3 / 4) { #틀 { height: auto; } }
+  #틀 video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
   #셔터 { flex: none; width: 78px; height: 78px; border-radius: 39px; background: #fff; border: 6px solid rgba(255,255,255,.4); background-clip: padding-box; padding: 0; }
   #셔터:active { transform: scale(0.92); }
 </style>
@@ -229,6 +230,7 @@ async function 올리기(캔) {
   $("찍기").disabled = true;
   const 끊 = new AbortController(), 시계 = setTimeout(() => 끊.abort(), 90000);
   const 덩이 = await new Promise(ok => 캔.toBlob(ok, "image/jpeg", 0.88));
+  if (!덩이) { clearTimeout(시계); $("찍기").disabled = false; 보내기단추("실패", "사진을 만들지 못했어요"); $("찍기").textContent = "📷 다시 찍기"; return; }
   const 파일이름 = 이름();
   let 답;
   try {
@@ -242,6 +244,7 @@ async function 올리기(캔) {
     const 왜 = 답 ? await 답.text().catch(() => "") : "인터넷 연결";
     보내기단추("실패", 답 ? "서버가 안 받음(" + 답.status + ") " + 왜 : "인터넷 연결이 안 됨");
     $("찍기").textContent = "📷 다시 찍기";
+    다시알리기();
     return;
   }
   대기 = null;
@@ -251,6 +254,20 @@ async function 올리기(캔) {
   const t = { 파일이름, 때: Date.now(), 상태: "기다림" };
   올린것.unshift(t);
   결과보기(t);
+  다시알리기();
+}
+function 다시알리기() {
+  if (!$("캠").classList.contains("숨김") || $("찍기").disabled) return;
+  const 남 = 올린것.filter(t => t.상태 === "다시" && !t.알렸나);
+  if (!남.length) return;
+  const 여럿 = 올린것.length > 1;
+  알리기("나쁨", 남.map(t => {
+    t.알렸나 = true;
+    const 시 = new Date(t.때).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+    return "<b>✘ " + (여럿 ? 시 + "에 올린 사진을 " : "") + "다시 찍어 주세요.</b><br>" + 글막(t.말 || "");
+  }).join("<br>"));
+  $("찍기").textContent = "📷 다시 찍기";
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 
 const 올린것 = [];
@@ -274,34 +291,36 @@ function 줄그리기(t) {
 async function 결과보기(t) {
   const 이름 = t.파일이름.replace(/\.[a-z]+$/i, ".json");
   for (;;) {
-    if (Date.now() - t.때 > 6 * 60e3) { t.상태 = t.상태 === "받음" ? "늦음2" : "늦음"; 줄그리기(t); return; }
+    const 늦기전 = /^늦음/.test(t.상태);
+    const 끊 = new AbortController(), 시계 = setTimeout(() => 끊.abort(), 15000);
     try {
-      const r = await fetch(주소 + "/storage/v1/object/public/" + 결과곳 + "/" + 이름 + "?t=" + Date.now(), { cache: "no-store" });
+      const r = await fetch(주소 + "/storage/v1/object/public/" + 결과곳 + "/" + 이름 + "?t=" + Date.now(), { cache: "no-store", signal: 끊.signal });
       if (!r.ok && /Bucket not found/i.test(await r.clone().text().catch(() => ""))) return;
       if (r.ok) {
         const j = await r.json();
-        if (j && j.상태 && j.상태 !== t.상태) {
+        if (j && j.상태 && j.상태 !== t.상태 && !(늦기전 && j.상태 === "받음")) {
           t.상태 = j.상태; t.이름 = Array.isArray(j.이름) ? j.이름 : []; t.말 = j.말; 줄그리기(t);
-          if (j.상태 === "다시" && t === 올린것[0]) {
-            알리기("나쁨", "<b>✘ 다시 찍어 주세요.</b><br>" + 글막(j.말 || ""));
-            $("찍기").textContent = "📷 다시 찍기";
-            try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
-          }
-          if (j.상태 === "읽음" && t === 올린것[0] && t.이름.length) 알리기("좋음", t.이름.map(글막).join(", "));
+          if (j.상태 === "다시") 다시알리기();
+          if (j.상태 === "읽음" && t === 올린것[0] && t.이름.length && $("알림").className !== "나쁨" && !$("찍기").disabled) 알리기("좋음", t.이름.map(글막).join(", "));
         }
         if (j && (j.상태 === "읽음" || j.상태 === "다시")) return;
       }
-    } catch (e) {}
-    await new Promise(z => setTimeout(z, 4000));
+    } catch (e) {} finally { clearTimeout(시계); }
+    const 지난 = Date.now() - t.때, 늦 = 지난 > 6 * 60e3;
+    if (늦 && !/^늦음/.test(t.상태)) { t.상태 = t.상태 === "받음" ? "늦음2" : "늦음"; 줄그리기(t); }
+    if (지난 > 3 * 3600e3) return;
+    await new Promise(z => setTimeout(z, 늦 ? 20000 : 4000));
   }
 }
 
 async function 받음(파일) {
   if (!파일) return;
-  let 그림;
-  try { 그림 = await 그림읽기(파일); } catch (e) { 알리기("나쁨", "이 사진은 열 수가 없어요. 다시 찍어 주세요."); return; }
-  await 받은그림(그림);
+  알림지우기(); 보내기단추("보내는중"); $("찍기").disabled = true;
+  try { await 받은그림(await 그림읽기(파일)); }
+  catch (e) { 못보냄(); }
+  finally { $("찍기").disabled = false; 다시알리기(); }
 }
+function 못보냄() { 보내기단추("실패", "이 사진은 열 수가 없어요"); $("찍기").textContent = "📷 다시 찍기"; }
 function 네모다움(넷) {
   const 변 = 넷.map((p, i) => Math.hypot(넷[(i + 1) % 4][0] - p[0], 넷[(i + 1) % 4][1] - p[1]));
   if (Math.min(...변) < 0.3 * Math.max(...변)) return false;
@@ -310,9 +329,10 @@ function 네모다움(넷) {
 }
 async function 받은그림(그림) {
   알림지우기();
-  보내기단추("없음");
+  보내기단추("보내는중");
   대기 = null;
   const 캔 = 줄이기(그림, 긴변);
+  if (그림.close) 그림.close(); else if (/^blob:/.test(그림.src || "")) URL.revokeObjectURL(그림.src);
   $("미리").src = 캔.toDataURL("image/jpeg", 0.6); $("미리").style.display = "block";
   const 잼 = 귀퉁이재기(캔, { 비: 0.8, 문: 175, 굵게: true, 고리참: 0.3 });
   const 문제 = [];
@@ -377,7 +397,9 @@ $("셔터").onclick = async () => {
   const 그림 = 틀만($("영상"), 4096);
   $("캠").classList.add("숨김");
   try { $("영상").pause(); } catch (e) {}
-  await 받은그림(그림);
+  $("찍기").disabled = true;
+  try { await 받은그림(그림); } catch (e) { 못보냄(); }
+  finally { $("찍기").disabled = false; 다시알리기(); }
 };
 document.addEventListener("visibilitychange", () => { if (document.hidden && $("캠").classList.contains("숨김")) 카메라닫기(); });
 $("찍기").onclick = async () => {
@@ -388,6 +410,6 @@ $("찍기").onclick = async () => {
 if (!파일로) 카메라열기();
 $("카메라").onchange = e => 받음(e.target.files[0]);
 </script>
-<div style="text-align:center;font-size:11px;color:#aaa;margin:18px 0 10px">판 12-30</div>
+<div style="text-align:center;font-size:11px;color:#aaa;margin:18px 0 10px">판 12-30 · 2</div>
 </body>
 </html>

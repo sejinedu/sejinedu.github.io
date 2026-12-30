@@ -19,6 +19,7 @@ const 회원관리 = (() => {
     try { 격자로(); } catch (오류) {}
     document.getElementById("격자보기").hidden = true;
     칸.hidden = false;
+    if (window.관리판상태밀기) 관리판상태밀기("회원관리");
     window.scrollTo({ top: 0 });
     칸.replaceChildren(만들기("p", "회원말", "명단을 받는 중…"));
     try {
