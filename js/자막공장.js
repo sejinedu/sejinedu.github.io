@@ -7,7 +7,7 @@ const 자막공장 = (() => {
   let 바뀌면 = null;
   let 다되면 = null;
 
-  const 서버쓰나 = location.protocol === "http:" || location.protocol === "https:";
+  const 서버쓰나 = !!window.주인인가 && location.protocol !== "file:";
 
   async function 부탁(길, 아이디) {
     const ㄷ = await fetch(길 + "?v=" + encodeURIComponent(아이디), { cache: "no-store" });

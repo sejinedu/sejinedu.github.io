@@ -27,6 +27,7 @@
   button { font: inherit; border: 0; border-radius: 12px; cursor: pointer; }
   .큰단추 { width: 100%; padding: 18px; font-size: 19px; font-weight: 700; background: var(--파랑); color: #fff; margin-top: 16px; }
   .큰단추:active { filter: brightness(0.9); }
+  .큰단추:disabled { opacity: .5; }
   .옅은단추 { width: 100%; padding: 13px; font-size: 15px; background: transparent; color: var(--옅은); border: 1px solid var(--줄); margin-top: 10px; }
   #미리 { width: 100%; border-radius: 10px; margin-top: 14px; display: none; background: #000; }
   #알림 { margin-top: 12px; font-size: 16px; line-height: 1.6; display: none; padding: 14px; border-radius: 12px; }
@@ -225,6 +226,8 @@ function 귀퉁이재기(캔, 옵 = {}) {
 
 async function 올리기(캔) {
   보내기단추("보내는중");
+  $("찍기").disabled = true;
+  const 끊 = new AbortController(), 시계 = setTimeout(() => 끊.abort(), 90000);
   const 덩이 = await new Promise(ok => 캔.toBlob(ok, "image/jpeg", 0.88));
   const 파일이름 = 이름();
   let 답;
@@ -232,8 +235,9 @@ async function 올리기(캔) {
     답 = await fetch(주소 + "/storage/v1/object/" + 보관함 + "/" + 파일이름, {
       method: "POST",
       headers: { apikey: 공개열쇠, Authorization: "Bearer " + 공개열쇠, "Content-Type": "image/jpeg", "x-upsert": "false" },
-      body: 덩이 });
+      body: 덩이, signal: 끊.signal });
   } catch (e) { 답 = null; }
+  clearTimeout(시계); $("찍기").disabled = false;
   if (!답 || !답.ok) {
     const 왜 = 답 ? await 답.text().catch(() => "") : "인터넷 연결";
     보내기단추("실패", 답 ? "서버가 안 받음(" + 답.status + ") " + 왜 : "인터넷 연결이 안 됨");
@@ -367,7 +371,8 @@ function 카메라닫기() {
 }
 function 처음처럼() { 알림지우기(); $("미리").style.display = "none"; $("미리").removeAttribute("src"); 대기 = null; 보내기단추("없음"); }
 $("셔터").onclick = async () => {
-  if (!스트림) return;
+  if (!카메라살았나()) { 스트림 = null; if (!(await 카메라열기())) $("캠").classList.add("숨김"); return; }
+  if (!$("영상").videoWidth) return;
   try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
   const 그림 = 틀만($("영상"), 4096);
   $("캠").classList.add("숨김");
@@ -383,6 +388,6 @@ $("찍기").onclick = async () => {
 if (!파일로) 카메라열기();
 $("카메라").onchange = e => 받음(e.target.files[0]);
 </script>
-<div style="text-align:center;font-size:11px;color:#aaa;margin:18px 0 10px">판 11-23b</div>
+<div style="text-align:center;font-size:11px;color:#aaa;margin:18px 0 10px">판 12-30</div>
 </body>
 </html>

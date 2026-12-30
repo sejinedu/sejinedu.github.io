@@ -5,6 +5,7 @@ const 회원관리 = (() => {
 
   const 등급이름 = { admin: "관리자", teacher: "선생님", member: "일반 회원" };
   let 명단 = [];
+  let 학원탈 = false;
   let 학원들 = [];
   let 탭 = "";
   let 찾을말 = "";
@@ -23,7 +24,7 @@ const 회원관리 = (() => {
     try {
       [명단, 학원들] = await Promise.all([
         회원.부르기("/rest/v1/rpc/site_admin_members", { 방법: "POST", 몸: {} }).then(ㄹ => ㄹ || []),
-        회원.학원부르기("학원관리_목록").then(ㄹ => Array.isArray(ㄹ) ? ㄹ : [], () => [])]);
+        회원.학원부르기("학원관리_목록").then(ㄹ => { 학원탈 = !Array.isArray(ㄹ); return 학원탈 ? [] : ㄹ; }, () => { 학원탈 = true; return []; })]);
       그리기();
     } catch (오류) {
       칸.replaceChildren(만들기("p", "회원말 탈", "명단을 못 받았다 — " + 오류.message));
@@ -143,7 +144,7 @@ const 회원관리 = (() => {
         만들기("span", "칸작성일", ㅎ.만든때 ? 날(ㅎ.만든때) : ""), 만들기("span", "칸상태" + (ㅎ.정지 ? " 정지됨" : ""), ㅎ.정지 ? "정지" : "활성"), 단추칸);
       표.appendChild(줄);
     });
-    if (!학원들.length) 표.appendChild(만들기("div", "글표빔", "아직 채널이 없다"));
+    if (!학원들.length) 표.appendChild(만들기("div", "글표빔", 학원탈 ? "채널 목록을 못 받았다 — 잠시 뒤에 다시 열어라" : "아직 채널이 없다"));
     칸.appendChild(표);
   }
 

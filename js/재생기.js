@@ -212,8 +212,14 @@ const 재생기 = (() => {
   }
 
 
+  function 돌린폰맞추기() {
+    const 세로다 = window.innerHeight > window.innerWidth;
+    if (!세로다) 통.classList.remove("가로눕히기");
+    else if (통.classList.contains("가짜전체화면")) 통.classList.add("가로눕히기");
+  }
+
   function 이따가자리맞추기() {
-    requestAnimationFrame(() => requestAnimationFrame(눕힘자리맞추기));
+    requestAnimationFrame(() => requestAnimationFrame(() => { 돌린폰맞추기(); 눕힘자리맞추기(); }));
   }
   window.addEventListener("resize", 이따가자리맞추기);
   window.addEventListener("orientationchange", 이따가자리맞추기);
@@ -424,6 +430,7 @@ const 재생기 = (() => {
     if (ㅇ.ctrlKey || ㅇ.altKey || ㅇ.metaKey) return;
 
     const 글쇠 = ㅇ.key;
+    try { if (글쇠 === " " && document.activeElement && document.activeElement.matches("button:focus-visible, a:focus-visible, select")) return; } catch (오류) {}
     let 먹었나 = true;
 
     if (글쇠 === " " || 글쇠 === "Spacebar" || 글쇠 === "k" || 글쇠 === "K") 재생껐켰();
@@ -547,7 +554,8 @@ const 재생기 = (() => {
   });
   function API불러오기() {
     if (API준비) return API준비;
-    API준비 = new Promise(풀기 => {
+    API준비 = new Promise(다됨 => {
+      const 풀기 = 됐나 => { if (!됐나) API준비 = null; 다됨(됐나); };
       if (window.YT && window.YT.Player) return 풀기(true);
       const 앞것 = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => { if (앞것) 앞것(); 풀기(true); };
@@ -560,7 +568,19 @@ const 재생기 = (() => {
     return API준비;
   }
 
+  function 전체화면풀기() {
+    if (!전체화면중인가()) return;
+    돌기멈추기();
+    통.classList.remove("가짜전체화면", "가로눕히기");
+    눕힘자리맞추기();
+    document.body.classList.remove("전체화면중");
+    나가기단추숨기기();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+  }
+
   function 끄기() {
+    전체화면풀기();
     돌리기멈춤();
     if (플레이어 && 플레이어.destroy) { try { 플레이어.destroy(); } catch (오류) {} }
     플레이어 = null;
@@ -590,6 +610,7 @@ const 재생기 = (() => {
       } catch (오류) {}
 
       const 됐나 = await API불러오기();
+      if (!틀.isConnected) return null;
       if (!됐나) {
         console.warn("유튜브 API 를 못 불러왔다 — 자막을 시간에 맞출 수 없다");
         return null;

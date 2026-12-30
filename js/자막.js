@@ -8,6 +8,7 @@ const 자막 = (() => {
   let 켜짐 = true;
   let 앞선자리 = -1;
   let 듣개 = null;
+  let 차례번호 = 0;
 
   const 자막층 = document.getElementById("자막층");
 
@@ -64,7 +65,13 @@ const 자막 = (() => {
     if (담긴것[아이디] !== undefined) return Promise.resolve(담긴것[아이디]);
     if (받는중[아이디]) return 받는중[아이디];
 
-    받는중[아이디] = 저장소에서(아이디).then(ㄱ => ㄱ ? (담긴것[아이디] = ㄱ) : 파일에서(아이디));
+    const 파일 = 파일에서(아이디);
+    받는중[아이디] = 저장소에서(아이디).then(ㄱ => {
+      if (!ㄱ) return 파일;
+      const 놓기 = () => { 담긴것[아이디] = ㄱ; (window.자막모음 = window.자막모음 || {})[아이디] = ㄱ; };
+      놓기(); 파일.then(놓기);
+      return ㄱ;
+    });
     return 받는중[아이디];
   }
 
@@ -103,7 +110,7 @@ const 자막 = (() => {
         담긴것[아이디] = ㄱ;
         풀기(ㄱ);
       };
-      ㅅ.onerror = () => { ㅅ.remove(); 담긴것[아이디] = null; 풀기(null); };
+      ㅅ.onerror = () => { ㅅ.remove(); delete 받는중[아이디]; 풀기(null); };
       document.head.appendChild(ㅅ);
     });
   }
@@ -201,11 +208,6 @@ const 자막 = (() => {
     return 그리면몇픽셀(글) <= 쓸폭 * 0.98;
   }
 
-  const 문장끝 = /(?<=[.?!])\s+/;
-
-  function 문장들로(글) {
-    return 글.split(문장끝).map(ㅅ => ㅅ.trim()).filter(Boolean);
-  }
 
   function 두줄후보(글) {
     const 보호 = [];
@@ -269,6 +271,7 @@ const 자막 = (() => {
   }
 
   function 떼기() {
+    차례번호++;
     if (듣개) { 재생기.시간그만듣기(듣개); 듣개 = null; }
     앞선자리 = -1;
     지금줄들 = [];
@@ -281,10 +284,12 @@ const 자막 = (() => {
 
     async 붙이기(아이디) {
       떼기();
+      const 내차례 = 차례번호;
       const [묶음] = await Promise.all([
         불러오기(아이디),
         (typeof 수식 !== "undefined") ? 수식.부르기() : Promise.resolve()
       ]);
+      if (내차례 !== 차례번호) return null;
       if (!묶음 || !묶음.줄 || !묶음.줄.length) return null;
       지금줄들 = 묶음.줄;
       const 화면 = 묶음.화면;

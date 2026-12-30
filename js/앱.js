@@ -834,6 +834,7 @@ function 교과띠그리기() {
 }
 
 function 과목고르기(아이디) {
+  찾을말 = ""; 지금쪽 = 1;
   강사거르개 = "";
   고른아이디 = 아이디;
   경로 = [아이디];
@@ -846,6 +847,7 @@ function 과목고르기(아이디) {
 }
 
 function 교과고르기(아이디) {
+  찾을말 = ""; 지금쪽 = 1;
   강사거르개 = "";
   const ㅊ = 나무.찾기(아이디);
   고른아이디 = 아이디;
@@ -859,6 +861,8 @@ function 교과고르기(아이디) {
 }
 
 function 격자그리기() {
+  const 옛찾기 = 격자칸.querySelector(".판찾기 input");
+  const 치던말 = 옛찾기 && document.activeElement === 옛찾기 && 옛찾기.value !== 찾을말 ? 옛찾기.value : null;
   격자칸.innerHTML = "";
   목록머리.innerHTML = "";
   과목메뉴그리기();
@@ -867,7 +871,11 @@ function 격자그리기() {
   지금무리 = 새글순(묶음.목록);
 
   const 띠 = 교과띠그리기();
-  if (띠) 목록머리.appendChild(띠);
+  if (띠) {
+    목록머리.appendChild(띠);
+    const 켠것 = 띠.querySelector(".켜짐");
+    if (켠것) 띠.scrollLeft = Math.max(0, 켠것.offsetLeft - 띠.offsetLeft - 16);
+  }
 
 
   if (false && 묶음.아이디 && 주인인가) {
@@ -879,6 +887,10 @@ function 격자그리기() {
 
 
   게시판표그리기(묶음);
+  if (치던말 !== null) {
+    const 새찾기 = 격자칸.querySelector(".판찾기 input");
+    if (새찾기) { 새찾기.value = 치던말; 새찾기.focus({ preventScroll: true }); }
+  }
 
   const 지금아이디들 = 지금무리.map(ㅇ => (ㅇ.아이디 || "").trim()).filter(Boolean);
   if (있나("자막공장")) 자막공장.물어보기(지금아이디들);
@@ -892,7 +904,7 @@ let 강사거르개 = "";
 function 강사고르기(이름) {
   고른아이디 = null; 경로 = []; 지금영상 = null;
   강사거르개 = 이름 || "";
-  지금쪽 = 1;
+  찾을말 = ""; 지금쪽 = 1;
   메뉴닫기();
   격자로();
   격자그리기();
@@ -940,8 +952,7 @@ function 게시판표그리기(묶음) {
 
   const 표 = document.createElement("div");
   표.className = "글표";
-  표.setAttribute("role", "table");
-  표.innerHTML = '<div class="글표머리" role="row"><span class="칸번호">번호</span><span class="칸제목">제목</span>' +
+  표.innerHTML = '<div class="글표머리"><span class="칸번호">번호</span><span class="칸제목">제목</span>' +
                  '<span class="칸작성자">작성자</span><span class="칸작성일">작성일</span><span class="칸조회">조회수</span><span class="칸추천">좋아요</span></div>';
   const 새는글 = ㄱ => String(ㄱ).replace(/[&<>"]/g, ㅊ => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ㅊ]);
   이쪽.forEach(ㅇ => {
@@ -957,7 +968,6 @@ function 게시판표그리기(묶음) {
         : '<span class="공개딱지' + (ㅇ.비공개 ? " 잠금" : "") + '">' + 공개글 + '</span>');
     const 줄 = document.createElement("a");
     줄.className = "글표줄 카드아래";
-    줄.setAttribute("role", "row");
     줄.href = "#";
     if (아이디) 줄.dataset.영상 = 아이디;
     줄.innerHTML =
@@ -1052,6 +1062,8 @@ function 길줄만들기(묶음) {
     고른아이디 = 고르개.value;
     격자그리기();
     상태밀기();
+    const 새고르개 = 목록머리.parentNode.querySelector(".단원고르개");
+    if (새고르개) 새고르개.focus({ preventScroll: true });
   });
   줄.appendChild(고르개);
   return 줄;
@@ -1276,7 +1288,7 @@ async function 길이물어보기(아이디들) {
   await 길이파일읽기();
   const 모르는것 = [...new Set(아이디들.filter(ㅇ => ㅇ && !길이창고[ㅇ]))];
   if (!모르는것.length) { 길이물은적 = 0; return; }
-  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  if (!주인인가 || location.protocol === "file:") return;
 
   try {
     const ㄷ = await fetch("/영상/길이?v=" + 모르는것.join(","), { cache: "no-store" });
@@ -1435,12 +1447,14 @@ function 틀기(ㅇ) {
 function 자막붙여보기(아이디) {
   찾기줄.hidden = true;
   찾은것.innerHTML = "";
-  영상밑줄.hidden = true;
+  영상밑줄.hidden = false;
+  const 자막통칸 = 영상밑줄.querySelector(".크기통");
+  자막통칸.hidden = true;
   자막.붙이기(아이디).then(묶음 => {
     if (!묶음) return;
     찾기줄.hidden = false;
     찾기셈.textContent = "";
-    영상밑줄.hidden = false;
+    자막통칸.hidden = false;
     자막단추칠하기();
   });
 }
@@ -1474,6 +1488,10 @@ const 크기판 = document.getElementById("크기판");
 
 document.addEventListener("click", ㅇ => {
   if (!크기판.hidden && !크기판.contains(ㅇ.target) && ㅇ.target !== 자막크기단추) 크기판.hidden = true;
+});
+
+document.addEventListener("keydown", ㅇ => {
+  if (ㅇ.key === "Escape" && !크기판.hidden) { 크기판.hidden = true; 자막크기단추.focus(); }
 });
 
 function 크기판그리기() {
@@ -1739,6 +1757,7 @@ function 지금상태() {
 
 function 상태밀기() {
   if (되돌리는중) return;
+  try { if (JSON.stringify(history.state) === JSON.stringify(지금상태())) return; } catch (오류) {}
   try { history.pushState(지금상태(), ""); } catch (오류) {   }
 }
 
@@ -1765,12 +1784,14 @@ function 상태입히기(ㅅ) {
 
 window.addEventListener("popstate", ㅇ => 상태입히기(ㅇ.state));
 
-try { history.replaceState(지금상태(), ""); } catch (오류) {}
+const 앞상태 = history.state && history.state.세진 ? history.state : null;
+if (!앞상태) try { history.replaceState(지금상태(), ""); } catch (오류) {}
 
 function 뒤로가기() { history.back(); }
 
 
 function 홈으로() {
+  찾을말 = ""; 지금쪽 = 1;
   강사거르개 = "";
   고른아이디 = null;
   지금영상 = null;
@@ -2019,7 +2040,7 @@ function 새판떴다(새판) {
 }
 
 async function 새판있나보기() {
-  if (업도는중) return;
+  if (업도는중 || document.hidden) return;
   const 새판 = await 판다시읽기();
   window.판 = 시작판;
   if (새판 && 새판 !== 시작판) {
@@ -2073,13 +2094,14 @@ if (있나("자막공장")) 자막공장.다되면알려줘(아이디 => {
 });
 
 
-왼쪽그리기();
-격자그리기();
+if (앞상태) 상태입히기(앞상태);
+else { 왼쪽그리기(); 격자그리기(); }
 
 window.앱다됐다 = true;
 
 
 (async function 로그인알림() {
+  if (!주인인가) return;
   let 답;
   try {
     const ㄷ = await fetch("/로그인", { cache: "no-store" });

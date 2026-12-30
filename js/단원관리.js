@@ -23,7 +23,7 @@
         if (형제.some(ㅁ => ㅁ.이름 === 이름)) return { 됐나: false, 말: "같은 이름이 벌써 있다" };
         const 아이디 = 새아이디(부모 ? "단원" : "과목");
         await 회원.부르기("/rest/v1/site_units", {
-          방법: "POST", 몸: { id: 아이디, parent_id: 부모아이디 || null, name: 이름, sort: 형제.length },
+          방법: "POST", 몸: { id: 아이디, parent_id: 부모아이디 || null, name: 이름, sort: Math.floor(Date.now() / 1000) },
           머리: { Prefer: "return=minimal" }
         });
         나무.더하기(부모아이디 || null, 이름, 아이디);

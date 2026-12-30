@@ -76,10 +76,14 @@ const 댓글 = (() => {
     if (!지금글) { 칸.hidden = true; return; }
     const ㅅ = 회원.상태();
     칸.hidden = false;
+    const 옛칸 = document.getElementById("댓글글");
+    const 쓰던글 = 옛칸 && 옛칸.dataset.글 === 지금글.id ? 옛칸.value : "";
+    const 쓰던중 = !!쓰던글 && document.activeElement === 옛칸;
     칸.replaceChildren();
 
     const 댓수칸 = document.getElementById("지금댓글수");
     if (댓수칸) { 댓수칸.textContent = "댓글 " + 목록.length; 댓수칸.hidden = false; }
+    (window.댓글수 = window.댓글수 || {})[지금글.id] = 목록.length;
 
     칸.appendChild(만들기("h2", "댓글머리", "댓글 " + 목록.length));
 
@@ -87,6 +91,7 @@ const 댓글 = (() => {
       const 틀 = 만들기("div", "댓글쓰기");
       const 칸글 = document.createElement("textarea");
       칸글.id = "댓글글"; 칸글.maxLength = 2000; 칸글.rows = 2;
+      칸글.dataset.글 = 지금글.id; 칸글.value = 쓰던글;
       칸글.placeholder = (ㅅ.별명 || "회원") + " 이름으로 댓글을 단다";
       const 단 = 만들기("button", "댓글달기", "등록");
       단.type = "button";
@@ -96,6 +101,7 @@ const 댓글 = (() => {
       });
       틀.append(칸글, 단);
       칸.appendChild(틀);
+      if (쓰던중) 칸글.focus();
     } else {
       const 틀 = 만들기("div", "댓글로그인");
       틀.appendChild(만들기("span", "", "로그인하면 댓글을 쓸 수 있다"));
@@ -127,18 +133,26 @@ const 댓글 = (() => {
     칸.appendChild(목);
   }
 
+  let 다는중 = false;
   async function 달기(칸글, 단) {
+    if (다는중) return;
     const 글 = 칸글.value.trim();
     if (!글) { 칸글.focus(); return; }
-    단.disabled = true;
+    const 글번호 = 지금글.id;
+    다는중 = true; 단.disabled = true;
     try {
       await 회원.부르기("/rest/v1/site_comments", {
-        방법: "POST", 몸: { post_id: 지금글.id, body: 글 }, 머리: { Prefer: "return=minimal" }
+        방법: "POST", 몸: { post_id: 글번호, body: 글 }, 머리: { Prefer: "return=minimal" }
       });
-      await 목록읽기();
     } catch (오류) {
-      그리기("못 달았다 — " + 오류.message, "탈");
-    }
+      if (지금글 && 지금글.id === 글번호) 그리기("못 달았다 — " + 오류.message, "탈");
+      return;
+    } finally { 다는중 = false; }
+    if (!지금글 || 지금글.id !== 글번호) return;
+    const 지금칸 = document.getElementById("댓글글");
+    if (지금칸) 지금칸.value = "";
+    try { await 목록읽기(); }
+    catch (오류) { 그리기("달았다 — 목록은 못 새로 받았다. 새로고침해라", "탈"); }
   }
 
   async function 지우기(ㄷ, 내것) {
@@ -185,3 +199,4 @@ const 댓글 = (() => {
   return { 열기, 닫기, 글지우기 };
 })();
 window.댓글 = 댓글;
+try { if (지금영상 && !보기칸.hidden) 댓글.열기(지금영상); } catch (오류) {}

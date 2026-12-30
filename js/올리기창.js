@@ -81,14 +81,17 @@
     if (!아이디) { 말하기("유튜브 링크를 넣어라", "탈"); 주소칸.focus(); return; }
     if (!제목) { 말하기("제목을 적어라", "탈"); 제목칸.focus(); return; }
     if (!단원칸.value) { 말하기("과목과 세부 과목을 골라라", "탈"); 단원칸.focus(); return; }
+    도는중 = true; 하기.disabled = true;
+    const 풀기 = () => { 도는중 = false; 하기.disabled = false; };
     const 고른공개 = 막.querySelector('input[name="올리기공개"]:checked');
     const 비공개로 = !!(고른공개 && 고른공개.value === "비공개");
-    if (비공개로 && window.비공개 && !(await 비공개.비번있나())) {
-      말하기("비공개로 올리려면 게시글 비밀번호부터 정해야 한다");
-      if (!(await 비공개.비번정하기())) { 말하기("비밀번호를 안 정해서 못 올렸다 — 공개로 바꾸거나 비밀번호를 정해라", "탈"); return; }
-    }
-    도는중 = true; 하기.disabled = true; 말하기("올리는 중…");
+    let 올라갔나 = false;
     try {
+      if (비공개로 && window.비공개 && !(await 비공개.비번있나())) {
+        말하기("비공개로 올리려면 게시글 비밀번호부터 정해야 한다");
+        if (!(await 비공개.비번정하기())) { 말하기("비밀번호를 안 정해서 못 올렸다 — 공개로 바꾸거나 비밀번호를 정해라", "탈"); 풀기(); return; }
+      }
+      말하기("올리는 중…");
       const 몸 = { title: 제목, unit_id: 단원칸.value, youtube_id: 아이디, body: 본문칸.value };
       if (비공개로) 몸.is_private = true;
       const 새것 = await 회원.부르기("/rest/v1/site_posts?select=id", {
@@ -97,23 +100,28 @@
         머리: { Prefer: "return=representation" }
       });
       const 번호 = 새것 && 새것[0] && 새것[0].id;
+      올라갔나 = true;
       const 줄 = (await 회원.부르기("/rest/v1/site_posts_view?select=id,unit_id,title,body,youtube_id,created_at,author_id,author_name&id=eq." + 번호))[0];
       const 영상 = {
         고유: 줄.id, 단원아이디: 줄.unit_id || "", 강사: 줄.author_name || "", 제목: 줄.title,
         아이디: 줄.youtube_id, 본문: 줄.body || "", 글쓴이: 줄.author_id, 올린때: 줄.created_at,
         비공개: 비공개로, 잠김: false
       };
-      window.동영상목록.push(영상);
+      if (!window.동영상목록.some(ㅇ => ㅇ.고유 === 영상.고유)) window.동영상목록.push(영상);
       말하기("올렸다", "됨");
       setTimeout(() => {
-        닫기();
+        닫기(); 풀기();
         try { 격자그리기(); 틀기(영상); } catch (오류) { location.reload(); }
       }, 400);
     } catch (오류) {
+      if (올라갔나) {
+        말하기("올렸다 — 새로고침하면 보인다", "됨");
+        setTimeout(() => { 닫기(); 풀기(); if (window.저장소새로받기) window.저장소새로받기(); }, 1500);
+        return;
+      }
+      풀기();
       const ㄱ = String(오류.message || 오류);
       말하기(/row-level|permission|42501/i.test(ㄱ) ? "올릴 권한이 없다 — 선생님 등급이어야 한다" : "못 올렸다 — " + ㄱ, "탈");
-    } finally {
-      도는중 = false; 하기.disabled = false;
     }
   }
 
@@ -123,7 +131,9 @@
   제목칸.addEventListener("input", () => { 제목손댔나 = true; });
   하기.addEventListener("click", 올리기);
   취소.addEventListener("click", 닫기);
-  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막) 닫기(); });
+  let 밖에서눌렀나 = false;
+  막.addEventListener("pointerdown", ㄴ => { 밖에서눌렀나 = ㄴ.target === 막; });
+  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나) 닫기(); });
   막.addEventListener("keydown", ㄴ => { if (ㄴ.key === "Escape") 닫기(); });
   단추.addEventListener("click", 열기);
 })();

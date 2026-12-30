@@ -7,7 +7,9 @@ const 기록소 = (() => {
 
   const 진짜집계 = !!기록서버;
 
-  const 모두의숫자 = {};
+  const 숫자열쇠 = "세진과학.모두의숫자.v1";
+  const 모두의숫자 = (() => { try { return JSON.parse(localStorage.getItem(숫자열쇠) || "{}") || {}; } catch (오류) { return {}; } })();
+  const 물은때 = {};
   const 바뀌면부를것 = [];
 
   function 알리기() {
@@ -59,11 +61,13 @@ const 기록소 = (() => {
 
     async 여럿물어보기(아이디들) {
       if (!기록서버) return;
-      const 물을것 = [...new Set((아이디들 || []).filter(Boolean))].slice(0, 100);
+      const 이제 = Date.now();
+      const 물을것 = [...new Set((아이디들 || []).filter(Boolean))].filter(ㅇ => !(이제 - 물은때[ㅇ] < 30000)).slice(0, 100);
       if (!물을것.length) return;
+      물을것.forEach(ㅇ => { 물은때[ㅇ] = 이제; });
       try {
         const ㄷ = await fetch(기록서버 + "?v=" + encodeURIComponent(물을것.join(",")));
-        if (!ㄷ.ok) return;
+        if (!ㄷ.ok) throw new Error(ㄷ.status);
         const 답 = await ㄷ.json();
         let 새것 = 0;
         Object.keys(답 || {}).forEach(ㅇ => {
@@ -72,8 +76,11 @@ const 기록소 = (() => {
           모두의숫자[ㅇ] = { 조회: Number(ㄱ.조회) || 0, 좋아요: Number(ㄱ.좋아요) || 0 };
           새것++;
         });
-        if (새것) 알리기();
-      } catch (오류) {   }
+        if (새것) {
+          try { localStorage.setItem(숫자열쇠, JSON.stringify(모두의숫자)); } catch (오류) {   }
+          알리기();
+        }
+      } catch (오류) { 물을것.forEach(ㅇ => { delete 물은때[ㅇ]; });   }
     },
 
     읽기(아이디) {

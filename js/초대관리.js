@@ -38,7 +38,8 @@ const 초대관리 = (() => {
     const 내것 = 줄들.find(ㄱ => ㄱ.내것);
     if (내것 && 내것.정지 && 새상태.등급 !== "admin") { 머리그리기(); 칸.appendChild(만들기("p", "회원말 탈", "계정이 정지됐다 — 관리자에게 물어라.")); return; }
     let 명단 = [];
-    try { const ㄹ = await 회원.학원부르기("학원_목록"); 명단 = Array.isArray(ㄹ) ? ㄹ : []; } catch (오류) {}
+    try { const ㄹ = await 회원.학원부르기("학원_목록"); if (!Array.isArray(ㄹ)) throw new Error("답이 이상하다"); 명단 = ㄹ; }
+    catch (오류) { 머리그리기(); 칸.appendChild(만들기("p", "회원말 탈", "명단을 못 불러왔다 — 잠시 뒤에 다시 열어라.")); return; }
     그리기(줄들, 내것, 명단);
   }
   function 닫기() { 칸.hidden = true; 칸.replaceChildren(); }

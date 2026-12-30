@@ -146,7 +146,7 @@
     말하기("");
     const ㅅ = 회원.상태();
     if (!ㅅ.들어왔나) 걸음보이기(처음걸음 || "로그인");
-    else if (!ㅅ.별명) 걸음보이기("별명");
+    else if (ㅅ.나읽음 && !ㅅ.별명) 걸음보이기("별명");
     else 걸음보이기("나");
     막.hidden = false;
   }
@@ -157,7 +157,7 @@
 
   async function 들어온뒤() {
     const ㅅ = 회원.상태();
-    if (!ㅅ.별명) { 말하기(""); 걸음보이기("별명"); }
+    if (ㅅ.나읽음 && !ㅅ.별명) { 말하기(""); 걸음보이기("별명"); }
     else { 말하기("들어왔다", "됨"); setTimeout(닫기, 500); }
   }
 
@@ -223,7 +223,9 @@
 
   하기.addEventListener("click", 누름);
   취소.addEventListener("click", 닫기);
-  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막) 닫기(); });
+  let 밖에서눌렀나 = false;
+  막.addEventListener("pointerdown", ㄴ => { 밖에서눌렀나 = ㄴ.target === 막; });
+  막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나) 닫기(); });
   Object.values(칸들).forEach(([, 칸]) => 칸.addEventListener("keydown", ㄴ => {
     if (ㄴ.key === "Enter") { ㄴ.preventDefault(); 누름(); }
     if (ㄴ.key === "Escape") 닫기();
@@ -281,7 +283,7 @@
   단추.addEventListener("click", ㄴ => {
     const ㅅ = 회원.상태();
     if (!ㅅ.들어왔나) return 열기("로그인");
-    if (!ㅅ.별명) return 열기();
+    if (ㅅ.나읽음 && !ㅅ.별명) return 열기();
     ㄴ.stopPropagation();
     if (계정메뉴 && 계정메뉴.hidden) 계정메뉴열기(); else 계정메뉴닫기();
   });
@@ -332,7 +334,7 @@
     if (받기로) {
       let 갔나 = false;
       const 가기 = ㅅ => {
-        if (갔나 || !ㅅ.들어왔나) return false;
+        if (갔나 || !ㅅ.들어왔나 || !ㅅ.나읽음) return false;
         갔나 = true; try { sessionStorage.removeItem(받기열쇠); } catch (오류) {}
         location.replace("download.html#start");
         return true;
@@ -353,7 +355,7 @@
     말하기(쉬운말(회원.밖의탈()), "탈");
   } else if (회원.밖에서왔나 && 회원.밖에서왔나()) {
     const 끄기 = 회원.듣기(ㅅ => {
-      if (!ㅅ.들어왔나) return;
+      if (!ㅅ.들어왔나 || !ㅅ.나읽음) return;
       끄기();
       if (!ㅅ.별명) 열기();
     });

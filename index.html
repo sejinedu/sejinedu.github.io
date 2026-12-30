@@ -20,6 +20,45 @@
 <link rel="icon" href="자산/아이콘.png" type="image/png">
 <link rel="apple-touch-icon" href="자산/아이콘.png">
 
+<script>
+window.미리판 = "3.24";
+window.저장소창구 = {
+  주소: "https://burwsvkcaiqfiymdptex.supabase.co/rest/v1/",
+  공개열쇠: "sb_publishable_Yxaq9Rbth3NUmcREMwlbSg_qaXpoLVy",
+  단원길: "site_units?select=id,parent_id,name,sort&order=sort.asc,created_at.asc",
+  글길: "site_posts_view?select=id,unit_id,title,body,youtube_id,created_at,author_id,author_name,is_private,locked&order=created_at.asc"
+};
+(function () {
+  window.실을차례 = ["js/기록소.js", "js/단원.js", "js/동영상.js",
+              "자료/영상목록.js", "js/저장소자료.js", "js/나무.js",
+              "js/영상창고.js", "js/자막공장.js", "js/재생기.js", "js/수식.js", "js/caption-layout.js", "js/자막.js", "js/앱.js",
+              "js/회원.js", "js/로그인창.js", "js/과목단원고르개.js", "js/댓글.js", "js/올리기창.js", "js/순서손잡이.js", "js/유튜브가져오기창.js", "js/회원관리.js",
+              "js/비공개.js", "js/단원관리.js", "js/초대관리.js"];
+
+  window.미리받기 = function (판) {
+    ["css/스타일.css"].concat(window.실을차례).forEach(function (ㄱ, ㅈ) {
+      var 미리 = document.createElement("link");
+      미리.rel = "preload"; 미리.as = ㅈ === 0 ? "style" : "script"; 미리.href = ㄱ + "?v=" + 판;
+      document.head.appendChild(미리);
+    });
+  };
+  if (window.미리판) window.미리받기(window.미리판);
+
+  var 창 = window.저장소창구;
+  창.받기 = function (길, 몸) {
+    var 머리 = { apikey: 창.공개열쇠 };
+    if (몸) 머리["Content-Type"] = "application/json";
+    var ㄷ = fetch(창.주소 + 길, { method: 몸 ? "POST" : "GET", headers: 머리, body: 몸, cache: "no-store" }).then(function (답) {
+      if (!답.ok) throw new Error(길.split("?")[0] + " → " + 답.status);
+      return 답.json();
+    });
+    ㄷ.catch(function () {});
+    return ㄷ;
+  };
+  창.미리 = { 단원: 창.받기(창.단원길), 글: 창.받기(창.글길), 댓글수: 창.받기("rpc/site_comment_counts", "{}") };
+})();
+</script>
+
 <style>
   html, body { background: #0e1116; margin: 0; }
   :root { color-scheme: dark; }
@@ -361,11 +400,7 @@ window.addEventListener("unhandledrejection", function (ㅇ) {
       '</div>';
   }
 
-  var 차례 = ["js/기록소.js", "js/단원.js", "js/동영상.js",
-              "자료/영상목록.js", "js/저장소자료.js", "js/나무.js",
-              "js/영상창고.js", "js/자막공장.js", "js/재생기.js", "js/수식.js", "js/caption-layout.js", "js/자막.js", "js/앱.js",
-              "js/회원.js", "js/로그인창.js", "js/과목단원고르개.js", "js/댓글.js", "js/올리기창.js", "js/순서손잡이.js", "js/유튜브가져오기창.js", "js/회원관리.js",
-              "js/비공개.js", "js/단원관리.js", "js/초대관리.js"];
+  var 차례 = window.실을차례;
 
   (function 카톡이면넘기기() {
     var 손 = navigator.userAgent || "";
@@ -398,11 +433,7 @@ window.addEventListener("unhandledrejection", function (ㅇ) {
     document.getElementById("판표시").textContent = "v" + 판;
 
     var 스타일주소 = "css/스타일.css?v=" + 판;
-    [스타일주소].concat(차례.map(function (ㄱ) { return ㄱ + "?v=" + 판; })).forEach(function (주소, ㅈ) {
-      var 미리 = document.createElement("link");
-      미리.rel = "preload"; 미리.as = ㅈ === 0 ? "style" : "script"; 미리.href = 주소;
-      document.head.appendChild(미리);
-    });
+    if (판 !== window.미리판) window.미리받기(판);
 
     document.querySelector('link[rel="icon"]').href = "자산/아이콘.png?v=" + 판;
     document.getElementById("로고").src = "자산/아이콘.png?v=" + 판;

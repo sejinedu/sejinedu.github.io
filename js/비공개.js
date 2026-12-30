@@ -71,7 +71,9 @@ window.물음창 = function 물음창({ 제목, 설명, 칸이름, 값 = "", 자
     });
     하기.addEventListener("click", 누름);
     막.querySelector(".연결취소").addEventListener("click", () => 닫기(null));
-    막.addEventListener("click", ㄴ => { if (ㄴ.target === 막) 닫기(null); });
+    let 밖에서눌렀나 = false;
+    막.addEventListener("pointerdown", ㄴ => { 밖에서눌렀나 = ㄴ.target === 막; });
+    막.addEventListener("click", ㄴ => { if (ㄴ.target === 막 && 밖에서눌렀나) 닫기(null); });
     document.body.appendChild(막);
     setTimeout(() => { 칸.focus(); 칸.select(); }, 30);
   });

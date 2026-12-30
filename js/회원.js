@@ -6,6 +6,7 @@ const 회원 = (() => {
 
   let 표 = null;
   let 나 = null;
+  let 나읽음 = false;
   let 채널 = null;
   const 듣는이 = new Set();
 
@@ -27,6 +28,7 @@ const 회원 = (() => {
       별명: 나 ? 나.nickname : null,
       등급: 나 ? 나.role : (표 ? "member" : null),
       이름표: 나 ? 나.public_id : null,
+      나읽음,
       추천별명: (표 && 표.user && 표.user.이름) || "",
       런처로그인: !!(표 && 표.서버표),
       채널: 채널 || null
@@ -71,16 +73,26 @@ const 회원 = (() => {
     } catch (오류) { return false; }
   }
 
-  async function 표챙기기() {
-    if (!표) return false;
-    if (표.expires_at - 60 > Date.now() / 1000) return true;
-    if (표.서버표) { if (await 서버표받기()) return true; 표 = null; 나 = null; 알리기(); return false; }
+  let 새로받는중 = null;
+  function 표챙기기() {
+    if (!표) return Promise.resolve(false);
+    if (표.expires_at - 60 > Date.now() / 1000) return Promise.resolve(true);
+    return 새로받는중 || (새로받는중 = 표새로받기().finally(() => { 새로받는중 = null; }));
+  }
+  async function 표새로받기() {
+    if (표.서버표) { if (await 서버표받기()) return true; 표 = null; 나 = null; 나읽음 = false; 알리기(); return false; }
+    const 담긴 = 서랍읽기();
+    if (담긴 && 담긴.refresh_token && 담긴.refresh_token !== 표.refresh_token) {
+      표 = 담긴;
+      if (표.expires_at - 60 > Date.now() / 1000) return true;
+    }
     try {
       표담기(await 부르기("/auth/v1/token?grant_type=refresh_token",
         { 방법: "POST", 몸: { refresh_token: 표.refresh_token }, 표붙임: false }));
       return true;
     } catch (오류) {
-      표 = null; 나 = null; 서랍쓰기(null); 알리기();
+      if (![400, 401, 403].includes(오류.상태)) return false;
+      표 = null; 나 = null; 나읽음 = false; 서랍쓰기(null); 알리기();
       return false;
     }
   }
@@ -89,15 +101,15 @@ const 회원 = (() => {
     if (!(await 표챙기기())) return null;
     try {
       const ㄹ = await 부르기("/rest/v1/rpc/site_me", { 방법: "POST", 몸: {} });
-      나 = (Array.isArray(ㄹ) && ㄹ[0]) || null;
-    } catch (오류) { 나 = null; }
+      나 = (Array.isArray(ㄹ) && ㄹ[0]) || null; 나읽음 = true;
+    } catch (오류) { 나 = null; 나읽음 = false; }
     알리기();
     await 채널읽기();
     return 나;
   }
 
   async function 채널읽기() {
-    if (!표) { 채널 = null; return; }
+    if (!(await 표챙기기())) { 채널 = null; return; }
     try {
       const ㄹ = await 부르기("/rest/v1/rpc/" + encodeURIComponent("채널_목록"), { 방법: "POST", 몸: {} });
       채널 = ㄹ && Array.isArray(ㄹ.목록) ? ㄹ : null;
@@ -111,7 +123,7 @@ const 회원 = (() => {
     if (!(await 표챙기기())) return;
     const 앞 = JSON.stringify([나, 채널]);
     let 새나 = 나, 새채널 = 채널;
-    try { const ㄹ = await 부르기("/rest/v1/rpc/site_me", { 방법: "POST", 몸: {} }); 새나 = (Array.isArray(ㄹ) && ㄹ[0]) || 나; } catch (오류) {}
+    try { const ㄹ = await 부르기("/rest/v1/rpc/site_me", { 방법: "POST", 몸: {} }); 새나 = (Array.isArray(ㄹ) && ㄹ[0]) || 나; 나읽음 = true; } catch (오류) {}
     try { const ㄹ = await 부르기("/rest/v1/rpc/" + encodeURIComponent("채널_목록"), { 방법: "POST", 몸: {} }); if (ㄹ && Array.isArray(ㄹ.목록)) 새채널 = ㄹ; } catch (오류) {}
     if (!표) return;
     if (JSON.stringify([새나, 새채널]) === 앞) return;
@@ -259,7 +271,7 @@ const 회원 = (() => {
     if (표 && 표.서버표) throw new Error("이 화면은 런처 로그인을 쓴다. 로그아웃은 런처에서 해라");
     try { await 런처세션건너뛰기(); } catch (오류) {}
     try { if (표) await 부르기("/auth/v1/logout?scope=local", { 방법: "POST" }); } catch (오류) {   }
-    표 = null; 나 = null; 채널 = null; 서랍쓰기(null); 알리기();
+    표 = null; 나 = null; 나읽음 = false; 채널 = null; 서랍쓰기(null); 알리기();
   }
 
   const 런처기기열쇠 = "세진과학.런처기기.v1";
